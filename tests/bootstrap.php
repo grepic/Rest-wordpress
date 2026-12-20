@@ -17,6 +17,9 @@ if ( ! $integration ) {
 	require_once $p . '/rest-core/includes/Sanitizer.php';
 	require_once $p . '/rest-core/includes/Profiles.php';
 	require_once $p . '/rest-reservations/includes/Request.php';
+	require_once $p . '/rest-dishes/includes/Allergens.php';
+	require_once $p . '/rest-seo/includes/OpeningHours.php';
+	require_once $p . '/rest-newsletter/includes/Newsletter.php';
 	return;
 }
 

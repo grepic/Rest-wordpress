@@ -58,6 +58,7 @@ final class Profiles {
 			'source'   => (string) ( $data['source'] ?? '' ),
 			'notes'    => (string) ( $data['notes'] ?? '' ),
 			'features' => array_values( array_unique( $features ) ),
+			'all'      => ! empty( $data['all'] ),
 		);
 	}
 
@@ -75,6 +76,9 @@ final class Profiles {
 			'disable' => array(),
 			'missing' => array(),
 		);
+		if ( ! empty( $profile['all'] ) ) {
+			$profile['features'] = array_keys( $features );
+		}
 		foreach ( $profile['features'] as $slug ) {
 			if ( ! isset( $features[ $slug ] ) ) {
 				$plan['missing'][] = $slug;

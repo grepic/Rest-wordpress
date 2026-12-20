@@ -2,5 +2,15 @@
   "id": "bar-and-events",
   "name": "Bar and private events",
   "description": "Bar or café that hires out its rooms: menus, reservations and venue hire.",
-  "features": ["rest-venues", "rest-menus", "rest-reservations", "rest-spaces"]
+  "features": [
+    "rest-venues",
+    "rest-menus",
+    "rest-reservations",
+    "rest-spaces",
+    "rest-dishes",
+    "rest-events",
+    "rest-notices",
+    "rest-seo",
+    "rest-analytics"
+  ]
 }

@@ -9,10 +9,11 @@
  */
 
 $rest_sections = array(
-	array( 'info', __( 'Visit us', 'rest-base' ), '[rest_venue_info]' ),
+	array( 'info', __( 'Visit us', 'rest-base' ), '[rest_today][rest_venue_info][rest_order]' ),
 	array( 'menu', __( 'Today’s menu', 'rest-base' ), '[rest_menus kind="daily" show="full"]' ),
 	array( 'menus', __( 'Menus', 'rest-base' ), '[rest_menus]' ),
 	array( 'book', '', '[rest_reservation title="' . esc_attr__( 'Book a table', 'rest-base' ) . '"]' ),
+	array( 'events', '', '[rest_events venue="current" title="' . esc_attr__( 'Coming up', 'rest-base' ) . '"]' ),
 	array( 'vouchers', '', '[rest_vouchers venue="current" title="' . esc_attr__( 'Gift vouchers', 'rest-base' ) . '"]' ),
 	array( 'spaces', '', '[rest_spaces venue="current" title="' . esc_attr__( 'Private events and venue hire', 'rest-base' ) . '"]' ),
 	array( 'apartments', '', '[rest_apartments title="' . esc_attr__( 'Stay with us', 'rest-base' ) . '"]' ),

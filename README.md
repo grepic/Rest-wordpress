@@ -17,6 +17,15 @@ feature is its own plugin, switched on per project.
 | rest-vouchers | Gift vouchers with price and validity, `[rest_vouchers]` (order through the form or an outside shop) |
 | rest-spaces | Venue hire: seated/standing capacity, size, amenities, price, floor plan; `[rest_spaces]` |
 | rest-apartments | Apartments: guests, beds, size, amenities, price, booking link; `[rest_apartments]` |
+| rest-dishes | Dishes and drinks with price, portion, the 14 EU allergens and diet labels, grouped into sections; MenuItem structured data |
+| rest-events | Tastings, live music, special dinners: date, price, booking link, Event structured data |
+| rest-notices | Holiday hours, closures and a site-wide banner; special opening hours in structured data |
+| rest-ordering | Wolt, Foodora, Bolt Food or own e-shop links, takeaway hours, outside booking system (Restu, Reservio, TheFork, OpenTable) |
+| rest-seo | Meta description, Open Graph, opening hours parsed into OpeningHoursSpecification, Organization with all venues, a search check on every venue |
+| rest-jobs | Jobs with JobPosting structured data |
+| rest-newsletter | Newsletter with double opt-in, unsubscribe, CSV, webhook, JSON endpoint |
+| rest-analytics | GA4 with consent banner and Consent Mode v2 |
+| rest-multilingual | Czech, English, German… through Polylang or WPML, language switcher |
 
 **rest-base** is a quiet block theme: reservations and vouchers sit side by side
 in the header, every venue page uses the same headings in the same order
@@ -26,7 +35,7 @@ other venues). Czech translations for the theme and plugins are in
 
 ### Profiles
 
-`single-restaurant`, `restaurant-group`, `bar-and-events`:
+`full` (every feature on), `single-restaurant`, `restaurant-group`, `bar-and-events`:
 
 ```bash
 wp restaurant profile apply restaurant-group

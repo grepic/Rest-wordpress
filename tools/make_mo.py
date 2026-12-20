@@ -6,7 +6,7 @@ import json, re, struct, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CS = json.loads((ROOT / 'tools' / 'cs.json').read_text('utf-8'))
-DOMAINS = ['rest-venues', 'rest-menus', 'rest-vouchers', 'rest-spaces', 'rest-apartments', 'rest-reservations', 'rest-base']
+DOMAINS = sorted({p.parent.name for p in (ROOT / 'wp-content' / 'plugins').glob('rest-*/rest-*.php')} | {'rest-base'})
 OUT = ROOT / 'wp-content' / 'themes' / 'rest-base' / 'languages'
 HEADER = ('Content-Type: text/plain; charset=UTF-8\nLanguage: cs_CZ\n'
           'Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n')

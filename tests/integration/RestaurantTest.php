@@ -89,4 +89,60 @@ final class RestaurantTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $plan['missing'] );
 		$this->assertContains( 'rest-apartments', $plan['disable'] );
 	}
+
+	public function test_dishes_grouped_with_allergens(): void {
+		$menu = self::factory()->post->create( array( 'post_type' => 'rest_menu', 'post_status' => 'publish', 'post_title' => 'Lunch' ) );
+		foreach ( array( array( 'Soup', 'Polévky', '65 Kč', '1,9' ), array( 'Goulash', 'Hlavní jídla', '189 Kč', '1' ) ) as $i => $d ) {
+			$id = self::factory()->post->create( array( 'post_type' => 'rest_dish', 'post_status' => 'publish', 'post_title' => $d[0], 'menu_order' => $i ) );
+			update_post_meta( $id, 'rest_menu', (string) $menu );
+			update_post_meta( $id, 'rest_section', $d[1] );
+			update_post_meta( $id, 'rest_price', $d[2] );
+			update_post_meta( $id, 'rest_allergens', $d[3] );
+		}
+		$groups = rest_dishes_for_menu( $menu );
+		$this->assertSame( array( 'Polévky', 'Hlavní jídla' ), array_keys( $groups ) );
+		$html = rest_dishes_render( $menu );
+		$this->assertStringContainsString( '189 Kč', $html );
+		$this->assertStringContainsString( '(1, 9)', $html );
+		$this->assertStringContainsString( 'rest-allergen-legend', $html );
+	}
+
+	public function test_notices_and_special_hours(): void {
+		$today = wp_date( 'Y-m-d' );
+		$id    = self::factory()->post->create( array( 'post_type' => 'rest_notice', 'post_status' => 'publish', 'post_title' => 'Christmas closure' ) );
+		update_post_meta( $id, 'rest_from', $today );
+		update_post_meta( $id, 'rest_closed', '1' );
+		update_post_meta( $id, 'rest_banner', '1' );
+		$this->assertCount( 1, rest_notices_active() );
+		ob_start();
+		do_action( 'wp_body_open' );
+		$this->assertStringContainsString( 'Christmas closure', ob_get_clean() );
+		$this->assertStringContainsString( 'Christmas closure', do_shortcode( '[rest_today venue=""]' ) );
+	}
+
+	public function test_ordering_adds_venue_fields_and_outside_booking(): void {
+		$keys = array_keys( Registry::instance()->fields( 'rest_venue' ) );
+		$this->assertContains( 'order_wolt', $keys );
+		$this->assertContains( 'booking_url', $keys );
+		$v = $this->venue( 'Bistro', array( 'order_wolt' => 'https://wolt.com/x', 'booking_url' => 'https://restu.cz/x' ) );
+		$this->assertStringContainsString( 'Wolt', rest_ordering_buttons( $v ) );
+		$this->assertStringContainsString( 'https://restu.cz/x', do_shortcode( '[rest_reservation venue="' . $v . '"]' ) );
+	}
+
+	public function test_upcoming_events(): void {
+		$e = self::factory()->post->create( array( 'post_type' => 'rest_event', 'post_status' => 'publish', 'post_title' => 'Wine tasting' ) );
+		update_post_meta( $e, 'rest_start', wp_date( 'Y-m-d\TH:i', time() + DAY_IN_SECONDS ) );
+		$old = self::factory()->post->create( array( 'post_type' => 'rest_event', 'post_status' => 'publish', 'post_title' => 'Old' ) );
+		update_post_meta( $old, 'rest_start', '2000-01-01T19:00' );
+		$this->assertSame( array( $e ), wp_list_pluck( rest_events_upcoming(), 'ID' ) );
+	}
+
+	public function test_seo_check_lists_missing_items(): void {
+		$v = $this->venue( 'Empty venue' );
+		$this->assertNotEmpty( rest_seo_check( $v ) );
+	}
+
+	public function test_full_profile(): void {
+		$this->assertSame( array(), Profiles::plan( Profiles::all()['full'], Features::all() )['disable'] );
+	}
 }

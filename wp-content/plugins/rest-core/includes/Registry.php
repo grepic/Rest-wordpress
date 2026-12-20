@@ -19,6 +19,9 @@ final class Registry {
 	/** @var array<string,array> */
 	private array $taxonomies = array();
 
+	/** @var array<string,array> Fields other features add to a type. */
+	private array $extensions = array();
+
 	public static function instance(): Registry {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -42,7 +45,9 @@ final class Registry {
 		$args['fields']         = $this->normalize_fields( $args['fields'] ?? array() );
 		$args['taxonomies']     = $args['taxonomies'] ?? array();
 		$args['display_fields'] = $args['display_fields'] ?? true;
-		$this->types[ $name ]   = $args;
+		$args['fields']         = array_merge( $args['fields'], $this->extensions[ $name ] ?? array() );
+		unset( $this->extensions[ $name ] );
+		$this->types[ $name ] = $args;
 		return $this;
 	}
 
@@ -63,6 +68,19 @@ final class Registry {
 	}
 
 	/** Attach an existing taxonomy to another content type (e.g. Department to News). */
+	/**
+	 * Adds fields to a content type another feature declares (order does not matter).
+	 */
+	public function extend( string $type, array $fields ): self {
+		$fields = $this->normalize_fields( $fields );
+		if ( isset( $this->types[ $type ] ) ) {
+			$this->types[ $type ]['fields'] = array_merge( $this->types[ $type ]['fields'], $fields );
+		} else {
+			$this->extensions[ $type ] = array_merge( $this->extensions[ $type ] ?? array(), $fields );
+		}
+		return $this;
+	}
+
 	public function attach( string $taxonomy, string $type ): self {
 		if ( isset( $this->taxonomies[ $taxonomy ] ) ) {
 			$this->taxonomies[ $taxonomy ]['object_types'][] = $type;

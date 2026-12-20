@@ -57,3 +57,20 @@ img { max-width: 100%; height: auto; }
 
 .rest-section { scroll-margin-top: 5rem; }
 .rest-section + .rest-section { border-top: 1px solid var(--wp--preset--color--border); }
+
+/* Dishes, allergens, notices, ordering */
+.rest-dishes h3 { margin: 1.75rem 0 .5rem; font-size: 1.25rem; }
+.rest-dish-list { list-style: none; margin: 0; padding: 0; }
+.rest-dish { padding: .7rem 0; border-bottom: 1px dotted var(--wp--preset--color--border); }
+.rest-dish-head { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.rest-dish-price { white-space: nowrap; }
+.rest-dish p { margin: .2rem 0 0; }
+.rest-allergens { white-space: nowrap; }
+.rest-allergen-legend { margin-top: 1.5rem; }
+.rest-allergen-legend .rest-muted { color: var(--wp--preset--color--muted); }
+.rest-banner { background: var(--wp--preset--color--accent); color: var(--wp--preset--color--base); padding: .6rem 1.25rem; font-weight: 600; text-align: center; }
+.rest-banner ul { list-style: none; margin: 0; padding: 0; }
+.rest-special-hours { list-style: none; padding: .75rem 1rem; margin: 0 0 1rem; background: var(--wp--preset--color--surface); border-left: 4px solid var(--wp--preset--color--accent); }
+.rest-order { margin-top: 1rem; }
+.rest-languages ul { display: flex; gap: .75rem; list-style: none; margin: 0; padding: 0; }
+.rest-languages [aria-current] { font-weight: 700; text-decoration: none; }

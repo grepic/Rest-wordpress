@@ -15,5 +15,7 @@
 <!-- wp:shortcode -->[rest_vouchers title="<?php echo esc_attr__( 'Gift vouchers', 'rest-base' ); ?>"]<!-- /wp:shortcode -->
 </div>
 <!-- /wp:group -->
+<!-- wp:shortcode -->[rest_events title="<?php echo esc_attr__( 'Coming up', 'rest-base' ); ?>"]<!-- /wp:shortcode -->
 <!-- wp:shortcode -->[rest_spaces title="<?php echo esc_attr__( 'Private events and venue hire', 'rest-base' ); ?>"]<!-- /wp:shortcode -->
 <!-- wp:shortcode -->[rest_apartments title="<?php echo esc_attr__( 'Stay with us', 'rest-base' ); ?>"]<!-- /wp:shortcode -->
+<!-- wp:shortcode -->[rest_newsletter]<!-- /wp:shortcode -->
