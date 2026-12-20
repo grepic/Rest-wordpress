@@ -43,12 +43,4 @@ tests_add_filter(
 	}
 );
 
-tests_add_filter(
-	'init',
-	static function () {
-		\Grepic\Rest\Redirects\Redirects::install();
-	},
-	1
-);
-
 require_once $tests_dir . '/includes/bootstrap.php';
