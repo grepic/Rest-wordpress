@@ -40,7 +40,7 @@ other venues). Czech translations for the theme and plugins are in
 
 ### Profiles
 
-`full` (every feature on), `single-restaurant`, `restaurant-group`, `bar-and-events`:
+`full` (every feature on), `single-restaurant`, `restaurant-group`, `fast-casual`, `bar-and-events`:
 
 ```bash
 wp restaurant profile apply restaurant-group

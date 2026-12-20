@@ -46,7 +46,7 @@ add_action(
 					),
 					'area'              => array(
 						'type'  => 'number',
-						'label' => __( 'Size (m²)', 'rest-spaces' ),
+						'label' => __( 'Size (sq ft)', 'rest-spaces' ),
 					),
 					'amenities'         => array(
 						'type'  => 'textarea',
