@@ -97,7 +97,13 @@ function rest_faq_schema( array $items ): array {
 add_shortcode(
 	'rest_faq',
 	static function ( $atts ) {
-		$atts  = shortcode_atts( array( 'venue' => 'current' ), $atts );
+		$atts  = shortcode_atts(
+			array(
+				'venue' => 'current',
+				'title' => '',
+			),
+			$atts
+		);
 		$venue = function_exists( 'rest_venues_resolve' ) ? rest_venues_resolve( $atts['venue'] ) : 0;
 		$items = rest_faq_items( $venue );
 		if ( ! $items ) {
@@ -107,7 +113,7 @@ add_shortcode(
 		foreach ( $items as $p ) {
 			$groups[ (string) Registry::get( $p->ID, 'topic' ) ][] = $p;
 		}
-		$out = '<div class="rest-faq">';
+		$out = ( '' !== $atts['title'] ? '<h2>' . esc_html( $atts['title'] ) . '</h2>' : '' ) . '<div class="rest-faq">';
 		foreach ( $groups as $topic => $list ) {
 			$out .= $topic ? '<h3>' . esc_html( $topic ) . '</h3>' : '';
 			foreach ( $list as $p ) {

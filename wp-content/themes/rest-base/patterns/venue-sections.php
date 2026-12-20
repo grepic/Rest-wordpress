@@ -8,8 +8,10 @@
  * @package Grepic\RestBase
  */
 
+// Shortcodes in a pattern are not run by the template, so run them here, on the page being shown.
+ob_start();
 $rest_sections = array(
-	array( 'info', __( 'Visit us', 'rest-base' ), '[rest_today][rest_venue_info][rest_order]' ),
+	array( 'info', __( 'Visit us', 'rest-base' ), '[rest_open_now][rest_today][rest_venue_info][rest_order]' ),
 	array( 'menu', __( 'Today’s menu', 'rest-base' ), '[rest_menus kind="daily" show="full"]' ),
 	array( 'menus', __( 'Menus', 'rest-base' ), '[rest_menus]' ),
 	array( 'book', '', '[rest_reservation title="' . esc_attr__( 'Book a table', 'rest-base' ) . '"]' ),
@@ -17,6 +19,9 @@ $rest_sections = array(
 	array( 'vouchers', '', '[rest_vouchers venue="current" title="' . esc_attr__( 'Gift cards', 'rest-base' ) . '"]' ),
 	array( 'catering', '', '[rest_catering venue="current" title="' . esc_attr__( 'Catering', 'rest-base' ) . '"]' ),
 	array( 'spaces', '', '[rest_spaces venue="current" title="' . esc_attr__( 'Private dining & events', 'rest-base' ) . '"]' ),
+	array( 'team', '', '[rest_team venue="current" title="' . esc_attr__( 'Meet the team', 'rest-base' ) . '"]' ),
+	array( 'faq', '', '[rest_faq venue="current" title="' . esc_attr__( 'Good to know', 'rest-base' ) . '"]' ),
+	array( 'press', '', '[rest_press limit="6" title="' . esc_attr__( 'Press & awards', 'rest-base' ) . '"]' ),
 	array( 'reviews', '', '[rest_reviews venue="current" title="' . esc_attr__( 'What guests say', 'rest-base' ) . '"]' ),
 	array( 'rewards', '', '[rest_loyalty]' ),
 	array( 'apartments', '', '[rest_apartments title="' . esc_attr__( 'Stay with us', 'rest-base' ) . '"]' ),
@@ -36,3 +41,4 @@ foreach ( $rest_sections as $rest_s ) :
 <!-- /wp:group -->
 	<?php
 endforeach;
+echo do_shortcode( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each shortcode escapes its output.

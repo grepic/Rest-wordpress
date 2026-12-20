@@ -99,13 +99,19 @@ function rest_team_members( int $venue = 0 ): array {
 add_shortcode(
 	'rest_team',
 	static function ( $atts ) {
-		$atts  = shortcode_atts( array( 'venue' => '' ), $atts );
+		$atts  = shortcode_atts(
+			array(
+				'venue' => '',
+				'title' => '',
+			),
+			$atts
+		);
 		$venue = '' !== $atts['venue'] && function_exists( 'rest_venues_resolve' ) ? rest_venues_resolve( $atts['venue'] ) : 0;
 		$list  = rest_team_members( $venue );
 		if ( ! $list ) {
 			return '';
 		}
-		$out = '<ul class="rest-team">';
+		$out = ( '' !== $atts['title'] ? '<h2>' . esc_html( $atts['title'] ) . '</h2>' : '' ) . '<ul class="rest-team">';
 		foreach ( $list as $p ) {
 			$out .= '<li class="rest-card"><a href="' . esc_url( get_permalink( $p ) ) . '">' . get_the_post_thumbnail( $p, 'medium', array( 'alt' => '' ) ) . '<strong>' . esc_html( get_the_title( $p ) ) . '</strong></a><span class="rest-meta">' . esc_html( Registry::get( $p->ID, 'role' ) ) . '</span>' . ( $p->post_excerpt ? '<p>' . esc_html( $p->post_excerpt ) . '</p>' : '' ) . '</li>';
 		}

@@ -35,11 +35,13 @@ require_once __DIR__ . '/includes/Admin.php';
  * taxonomies and fields. Everything is registered on `init`.
  */
 add_action(
-	'plugins_loaded',
+	// Late enough for translated labels (WordPress 6.7+), early enough for Polylang and WPML,
+	// which read the list of translatable types before `init`.
+	'after_setup_theme',
 	static function () {
 		do_action( 'rest_core_init', Registry::instance() );
 	},
-	20
+	1
 );
 
 add_action( 'init', array( Registry::instance(), 'register' ), 5 );

@@ -87,12 +87,18 @@ function rest_press_items( int $limit = 20 ): array {
 add_shortcode(
 	'rest_press',
 	static function ( $atts ) {
-		$atts  = shortcode_atts( array( 'limit' => 12 ), $atts );
+		$atts  = shortcode_atts(
+			array(
+				'limit' => 12,
+				'title' => '',
+			),
+			$atts
+		);
 		$items = rest_press_items( min( 50, absint( $atts['limit'] ) ) );
 		if ( ! $items ) {
 			return '';
 		}
-		$out = '<ul class="rest-press">';
+		$out = ( '' !== $atts['title'] ? '<h2>' . esc_html( $atts['title'] ) . '</h2>' : '' ) . '<ul class="rest-press">';
 		foreach ( $items as $p ) {
 			$url   = (string) Registry::get( $p->ID, 'url' );
 			$date  = (string) Registry::get( $p->ID, 'date' );
