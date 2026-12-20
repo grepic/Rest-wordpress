@@ -98,18 +98,19 @@
 				{
 					"slug": "body",
 					"name": "Body",
-					"fontFamily": "\"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif"
+					"fontFamily": "\"Jost\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif"
 				},
 				{
 					"slug": "heading",
 					"name": "Headings",
-					"fontFamily": "\"Didot\", \"Bodoni 72\", Georgia, serif"
+					"fontFamily": "\"Bodoni Moda\", Georgia, \"Times New Roman\", serif"
 				}
 			]
 		},
 		"custom": {
 			"radius": "2px",
-			"shadow": "none"
+			"shadow": "none",
+			"design": "night"
 		}
 	},
 	"styles": {

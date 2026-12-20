@@ -1,8 +1,9 @@
 <!-- wp:template-part {"slug":"header","tagName":"div"} /-->
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained","contentSize":"1180px"},"style":{"spacing":{"padding":{"left":"1.25rem","right":"1.25rem","bottom":"3rem"}}}} -->
-<main class="wp-block-group" style="padding-right:1.25rem;padding-bottom:3rem;padding-left:1.25rem">
-<!-- wp:post-content {"layout":{"type":"constrained","contentSize":"1180px"}} /-->
-<!-- wp:pattern {"slug":"rest-base/front-sections"} /-->
-</main>
+<!-- wp:group {"tagName":"main","layout":{"type":"default"}} -->
+<main class="wp-block-group"><!-- wp:pattern {"slug":"rest-base/home"} /-->
+<!-- wp:group {"className":"k-wrap k-home-sections","layout":{"type":"default"}} -->
+<div class="wp-block-group k-wrap k-home-sections"><!-- wp:post-content {"layout":{"type":"constrained","contentSize":"1180px"}} /-->
+<!-- wp:pattern {"slug":"rest-base/front-sections"} /--></div>
+<!-- /wp:group --></main>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","tagName":"div"} /-->

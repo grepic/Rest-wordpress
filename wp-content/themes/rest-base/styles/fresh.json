@@ -98,18 +98,19 @@
 				{
 					"slug": "body",
 					"name": "Body",
-					"fontFamily": "Inter, \"Segoe UI\", Roboto, system-ui, sans-serif"
+					"fontFamily": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif"
 				},
 				{
 					"slug": "heading",
 					"name": "Headings",
-					"fontFamily": "\"Arial Rounded MT Bold\", \"Nunito\", \"Segoe UI\", system-ui, sans-serif"
+					"fontFamily": "\"Bricolage Grotesque\", system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif"
 				}
 			]
 		},
 		"custom": {
 			"radius": "12px",
-			"shadow": "0 2px 8px rgba(15, 61, 46, .08)"
+			"shadow": "0 2px 8px rgba(15, 61, 46, .08)",
+			"design": "fresh"
 		}
 	},
 	"styles": {
