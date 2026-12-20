@@ -1,0 +1,159 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.5/theme.json",
+	"version": 3,
+	"title": "Bistro",
+	"description": "Warm colors, rounded cards and photos up front. For a bistro, café or fast casual spot.",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "base",
+					"name": "Base",
+					"color": "#fff8ee"
+				},
+				{
+					"slug": "surface",
+					"name": "Surface",
+					"color": "#fbead3"
+				},
+				{
+					"slug": "contrast",
+					"name": "Text",
+					"color": "#2b2118"
+				},
+				{
+					"slug": "muted",
+					"name": "Muted text",
+					"color": "#66574a"
+				},
+				{
+					"slug": "accent",
+					"name": "Links and accents",
+					"color": "#a03a12"
+				},
+				{
+					"slug": "border",
+					"name": "Border",
+					"color": "#f0dcc0"
+				},
+				{
+					"slug": "error",
+					"name": "Error",
+					"color": "#a4161a"
+				},
+				{
+					"slug": "heading",
+					"name": "Headings",
+					"color": "#3d2412"
+				},
+				{
+					"slug": "link",
+					"name": "Links",
+					"color": "#a03a12"
+				},
+				{
+					"slug": "header",
+					"name": "Header",
+					"color": "#fff8ee"
+				},
+				{
+					"slug": "header-contrast",
+					"name": "Header text",
+					"color": "#3d2412"
+				},
+				{
+					"slug": "footer",
+					"name": "Footer",
+					"color": "#3d2412"
+				},
+				{
+					"slug": "footer-contrast",
+					"name": "Footer text",
+					"color": "#fbead3"
+				},
+				{
+					"slug": "hero",
+					"name": "Hero",
+					"color": "#3d2412"
+				},
+				{
+					"slug": "hero-contrast",
+					"name": "Hero text",
+					"color": "#ffffff"
+				},
+				{
+					"slug": "button",
+					"name": "Button",
+					"color": "#b23f12"
+				},
+				{
+					"slug": "button-contrast",
+					"name": "Button text",
+					"color": "#ffffff"
+				}
+			],
+			"gradients": [
+				{
+					"slug": "hero",
+					"name": "Hero",
+					"gradient": "linear-gradient(120deg, #3d2412 0%, #7c2c0d 60%, #8f320e 100%)"
+				}
+			]
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"slug": "body",
+					"name": "Body",
+					"fontFamily": "\"Avenir Next\", Avenir, \"Nunito Sans\", \"Segoe UI\", system-ui, sans-serif"
+				},
+				{
+					"slug": "heading",
+					"name": "Headings",
+					"fontFamily": "\"Trebuchet MS\", \"Avenir Next\", system-ui, sans-serif"
+				}
+			]
+		},
+		"custom": {
+			"radius": "18px",
+			"shadow": "0 8px 24px rgba(61, 36, 18, .08)"
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--base)",
+			"text": "var(--wp--preset--color--contrast)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--body)",
+			"fontSize": "var(--wp--preset--font-size--medium)",
+			"lineHeight": "1.65"
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var(--wp--preset--color--link)"
+				}
+			},
+			"heading": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--heading)",
+					"fontWeight": "400",
+					"lineHeight": "1.15"
+				},
+				"color": {
+					"text": "var(--wp--preset--color--heading)"
+				}
+			},
+			"button": {
+				"border": {
+					"radius": "999px"
+				},
+				"color": {
+					"background": "var(--wp--preset--color--button)",
+					"text": "var(--wp--preset--color--button-contrast)"
+				}
+			}
+		}
+	}
+}

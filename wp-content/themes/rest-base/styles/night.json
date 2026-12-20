@@ -1,0 +1,152 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.5/theme.json",
+	"version": 3,
+	"title": "Night",
+	"description": "Dark look with a gold accent. For a bar, wine bar or late-night spot.",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "base",
+					"name": "Base",
+					"color": "#121212"
+				},
+				{
+					"slug": "surface",
+					"name": "Surface",
+					"color": "#262421"
+				},
+				{
+					"slug": "contrast",
+					"name": "Text",
+					"color": "#ece7df"
+				},
+				{
+					"slug": "muted",
+					"name": "Muted text",
+					"color": "#b5aca0"
+				},
+				{
+					"slug": "accent",
+					"name": "Links and accents",
+					"color": "#d9b46a"
+				},
+				{
+					"slug": "border",
+					"name": "Border",
+					"color": "#34312d"
+				},
+				{
+					"slug": "error",
+					"name": "Error",
+					"color": "#ff8a80"
+				},
+				{
+					"slug": "heading",
+					"name": "Headings",
+					"color": "#f5efe6"
+				},
+				{
+					"slug": "link",
+					"name": "Links",
+					"color": "#d9b46a"
+				},
+				{
+					"slug": "header",
+					"name": "Header",
+					"color": "#121212"
+				},
+				{
+					"slug": "header-contrast",
+					"name": "Header text",
+					"color": "#ece7df"
+				},
+				{
+					"slug": "footer",
+					"name": "Footer",
+					"color": "#0b0b0b"
+				},
+				{
+					"slug": "footer-contrast",
+					"name": "Footer text",
+					"color": "#b5aca0"
+				},
+				{
+					"slug": "hero",
+					"name": "Hero",
+					"color": "#1c1b1a"
+				},
+				{
+					"slug": "hero-contrast",
+					"name": "Hero text",
+					"color": "#f5efe6"
+				},
+				{
+					"slug": "button",
+					"name": "Button",
+					"color": "#d9b46a"
+				},
+				{
+					"slug": "button-contrast",
+					"name": "Button text",
+					"color": "#121212"
+				}
+			]
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"slug": "body",
+					"name": "Body",
+					"fontFamily": "\"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif"
+				},
+				{
+					"slug": "heading",
+					"name": "Headings",
+					"fontFamily": "\"Didot\", \"Bodoni 72\", Georgia, serif"
+				}
+			]
+		},
+		"custom": {
+			"radius": "2px",
+			"shadow": "none"
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--base)",
+			"text": "var(--wp--preset--color--contrast)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--body)",
+			"fontSize": "var(--wp--preset--font-size--medium)",
+			"lineHeight": "1.65"
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var(--wp--preset--color--link)"
+				}
+			},
+			"heading": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--heading)",
+					"fontWeight": "400",
+					"lineHeight": "1.15"
+				},
+				"color": {
+					"text": "var(--wp--preset--color--heading)"
+				}
+			},
+			"button": {
+				"border": {
+					"radius": "999px"
+				},
+				"color": {
+					"background": "var(--wp--preset--color--button)",
+					"text": "var(--wp--preset--color--button-contrast)"
+				}
+			}
+		}
+	}
+}

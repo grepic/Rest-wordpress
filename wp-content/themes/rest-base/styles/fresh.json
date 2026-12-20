@@ -1,0 +1,152 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.5/theme.json",
+	"version": 3,
+	"title": "Fresh",
+	"description": "Bright and quick: order and menu up front, big buttons. For fast casual, takeout and a food truck.",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "base",
+					"name": "Base",
+					"color": "#ffffff"
+				},
+				{
+					"slug": "surface",
+					"name": "Surface",
+					"color": "#f0f7f2"
+				},
+				{
+					"slug": "contrast",
+					"name": "Text",
+					"color": "#1c1c1c"
+				},
+				{
+					"slug": "muted",
+					"name": "Muted text",
+					"color": "#535b56"
+				},
+				{
+					"slug": "accent",
+					"name": "Links and accents",
+					"color": "#0f6b45"
+				},
+				{
+					"slug": "border",
+					"name": "Border",
+					"color": "#d9e6dd"
+				},
+				{
+					"slug": "error",
+					"name": "Error",
+					"color": "#b3261e"
+				},
+				{
+					"slug": "heading",
+					"name": "Headings",
+					"color": "#0f3d2e"
+				},
+				{
+					"slug": "link",
+					"name": "Links",
+					"color": "#0f6b45"
+				},
+				{
+					"slug": "header",
+					"name": "Header",
+					"color": "#0f3d2e"
+				},
+				{
+					"slug": "header-contrast",
+					"name": "Header text",
+					"color": "#ffffff"
+				},
+				{
+					"slug": "footer",
+					"name": "Footer",
+					"color": "#0f3d2e"
+				},
+				{
+					"slug": "footer-contrast",
+					"name": "Footer text",
+					"color": "#f0f7f2"
+				},
+				{
+					"slug": "hero",
+					"name": "Hero",
+					"color": "#f0f7f2"
+				},
+				{
+					"slug": "hero-contrast",
+					"name": "Hero text",
+					"color": "#0f3d2e"
+				},
+				{
+					"slug": "button",
+					"name": "Button",
+					"color": "#0f6b45"
+				},
+				{
+					"slug": "button-contrast",
+					"name": "Button text",
+					"color": "#ffffff"
+				}
+			]
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"slug": "body",
+					"name": "Body",
+					"fontFamily": "Inter, \"Segoe UI\", Roboto, system-ui, sans-serif"
+				},
+				{
+					"slug": "heading",
+					"name": "Headings",
+					"fontFamily": "\"Arial Rounded MT Bold\", \"Nunito\", \"Segoe UI\", system-ui, sans-serif"
+				}
+			]
+		},
+		"custom": {
+			"radius": "12px",
+			"shadow": "0 2px 8px rgba(15, 61, 46, .08)"
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--base)",
+			"text": "var(--wp--preset--color--contrast)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--body)",
+			"fontSize": "var(--wp--preset--font-size--medium)",
+			"lineHeight": "1.65"
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var(--wp--preset--color--link)"
+				}
+			},
+			"heading": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--heading)",
+					"fontWeight": "400",
+					"lineHeight": "1.15"
+				},
+				"color": {
+					"text": "var(--wp--preset--color--heading)"
+				}
+			},
+			"button": {
+				"border": {
+					"radius": "999px"
+				},
+				"color": {
+					"background": "var(--wp--preset--color--button)",
+					"text": "var(--wp--preset--color--button-contrast)"
+				}
+			}
+		}
+	}
+}

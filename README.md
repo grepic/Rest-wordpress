@@ -70,3 +70,7 @@ poptávky jedním formulářem vhodným pro mobil, dárkové poukazy, pronájem
 prostor a apartmány. Téma rest-base má poukazy hned vedle rezervací a na
 stránce každého podniku stejné nadpisy ve stejném pořadí. Čeština je součástí
 tématu.
+
+## Designy
+
+Šablona má 4 designy se stejným HTML. Přepínají se ve WordPressu v Vzhled → Editor → Styly (výchozí je v theme.json, další v styles/). Barvy a písma odpovídají Next.js šabloně a každý design splňuje kontrast WCAG 2.1 AA (tests/unit/DesignsTest.php).
