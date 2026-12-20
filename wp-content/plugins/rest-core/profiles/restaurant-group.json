@@ -19,6 +19,9 @@
     "rest-newsletter",
     "rest-seo",
     "rest-analytics",
-    "rest-multilingual"
+    "rest-multilingual",
+    "rest-team",
+    "rest-faq",
+    "rest-press"
   ]
 }

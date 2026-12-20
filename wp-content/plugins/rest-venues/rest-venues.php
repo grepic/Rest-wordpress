@@ -239,3 +239,82 @@ add_shortcode(
 		return $out . '</ul></section>';
 	}
 );
+
+if ( ! class_exists( '\Grepic\Rest\Seo\OpeningHours' ) && is_readable( dirname( __DIR__ ) . '/rest-seo/includes/OpeningHours.php' ) ) {
+	require_once dirname( __DIR__ ) . '/rest-seo/includes/OpeningHours.php';
+}
+
+/** "22:00" as "10 PM" or "10:30 PM" (US) or "22:00". */
+function rest_venues_clock( string $hm ): string {
+	if ( 12 !== (int) ( \Grepic\RestCore\market()['clock'] ?? 12 ) ) {
+		return $hm;
+	}
+	list( $h, $i ) = array_map( 'intval', explode( ':', $hm ) );
+	$ampm          = $h >= 12 ? 'PM' : 'AM';
+	$h12           = 0 === $h % 12 ? 12 : $h % 12;
+	if ( 0 === $h && 0 === $i ) {
+		return __( 'midnight', 'rest-venues' );
+	}
+	return $h12 . ( $i ? sprintf( ':%02d', $i ) : '' ) . ' ' . $ampm;
+}
+
+/**
+ * Open or closed right now, with holiday hours from Notices when that feature is on.
+ *
+ * @return array{known:bool,open:bool,until:string,next:string,in_days:int}
+ */
+function rest_venues_open_status( int $venue, ?DateTimeImmutable $now = null ): array {
+	$now   = $now ?? new DateTimeImmutable( 'now', wp_timezone() );
+	$today = null;
+	if ( function_exists( 'rest_notices_active' ) ) {
+		foreach ( rest_notices_active( $venue, $now->format( 'Y-m-d' ) ) as $n ) {
+			$today = array(
+				'closed' => '1' === Registry::get( $n->ID, 'closed' ),
+				'opens'  => (string) Registry::get( $n->ID, 'opens' ),
+				'closes' => (string) Registry::get( $n->ID, 'closes' ),
+			);
+		}
+	}
+	return \Grepic\Rest\Seo\OpeningHours::status( (string) Registry::get( $venue, 'hours' ), $now, $today );
+}
+
+/** "Open now · closes 10 PM" or "Closed · opens 11 AM tomorrow". */
+function rest_venues_open_label( array $s ): string {
+	if ( ! $s['known'] ) {
+		return '';
+	}
+	if ( $s['open'] ) {
+		/* translators: %s: closing time. */
+		return sprintf( __( 'Open now · closes %s', 'rest-venues' ), rest_venues_clock( $s['until'] ) );
+	}
+	if ( '' === $s['next'] ) {
+		return __( 'Closed', 'rest-venues' );
+	}
+	$time = rest_venues_clock( $s['next'] );
+	if ( 0 === $s['in_days'] ) {
+		/* translators: %s: opening time. */
+		return sprintf( __( 'Closed · opens %s', 'rest-venues' ), $time );
+	}
+	if ( 1 === $s['in_days'] ) {
+		/* translators: %s: opening time. */
+		return sprintf( __( 'Closed · opens %s tomorrow', 'rest-venues' ), $time );
+	}
+	/* translators: 1: opening time, 2: weekday. */
+	return sprintf( __( 'Closed · opens %1$s %2$s', 'rest-venues' ), $time, wp_date( 'l', time() + $s['in_days'] * DAY_IN_SECONDS ) );
+}
+
+/** [rest_open_now venue="current"]. Not cached by page caches for long: keep page cache under 15 minutes. */
+add_shortcode(
+	'rest_open_now',
+	static function ( $atts ) {
+		$atts  = shortcode_atts( array( 'venue' => 'current' ), $atts );
+		$venue = rest_venues_resolve( $atts['venue'] );
+		if ( ! $venue ) {
+			$all   = rest_venues_all();
+			$venue = $all ? $all[0]->ID : 0;
+		}
+		$s     = $venue ? rest_venues_open_status( $venue ) : array( 'known' => false );
+		$label = $venue ? rest_venues_open_label( $s ) : '';
+		return $label ? '<p class="rest-open-now ' . ( $s['open'] ? 'is-open' : 'is-closed' ) . '" role="status">' . esc_html( $label ) . '</p>' : '';
+	}
+);

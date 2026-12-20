@@ -1,7 +1,7 @@
 {
   "id": "bar-and-events",
   "name": "Bar and private events",
-  "description": "Bar, brewery or caf\u00e9 that hosts events: menus with happy hour, reservations, private dining and buyouts, events and reviews.",
+  "description": "Bar, brewery or café that hosts events: menus with happy hour, reservations, private dining and buyouts, events and reviews.",
   "features": [
     "rest-venues",
     "rest-menus",
@@ -12,6 +12,9 @@
     "rest-reviews",
     "rest-notices",
     "rest-seo",
-    "rest-analytics"
+    "rest-analytics",
+    "rest-team",
+    "rest-faq",
+    "rest-press"
   ]
 }

@@ -22,6 +22,7 @@ if ( ! $integration ) {
 	require_once $p . '/rest-dishes/includes/Allergens.php';
 	require_once $p . '/rest-seo/includes/OpeningHours.php';
 	require_once $p . '/rest-newsletter/includes/Newsletter.php';
+	require_once $p . '/rest-ordering/includes/Embed.php';
 	return;
 }
 

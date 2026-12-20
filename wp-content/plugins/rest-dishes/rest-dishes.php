@@ -73,6 +73,31 @@ add_action(
 						'label' => __( 'Diet labels', 'rest-dishes' ),
 						'help'  => __( 'Any of: vegan, vegetarian, gluten_free, dairy_free, nut_free, lactose_free, halal, kosher, spicy.', 'rest-dishes' ),
 					),
+					'sodium'    => array(
+						'type'  => 'number',
+						'label' => __( 'Sodium (mg)', 'rest-dishes' ),
+						'help'  => __( 'Optional nutrition facts, for chains and guests who ask. Shown under "Nutrition".', 'rest-dishes' ),
+					),
+					'fat'       => array(
+						'type'  => 'number',
+						'label' => __( 'Total fat (g)', 'rest-dishes' ),
+					),
+					'sat_fat'   => array(
+						'type'  => 'number',
+						'label' => __( 'Saturated fat (g)', 'rest-dishes' ),
+					),
+					'carbs'     => array(
+						'type'  => 'number',
+						'label' => __( 'Carbohydrates (g)', 'rest-dishes' ),
+					),
+					'sugars'    => array(
+						'type'  => 'number',
+						'label' => __( 'Sugars (g)', 'rest-dishes' ),
+					),
+					'protein'   => array(
+						'type'  => 'number',
+						'label' => __( 'Protein (g)', 'rest-dishes' ),
+					),
 				),
 			)
 		);
@@ -84,7 +109,7 @@ add_action(
  *
  * @return array<string,WP_Post[]>
  */
-function rest_dishes_for_menu( int $menu ): array {
+function rest_dishes_for_menu( int $menu, array $avoid = array(), array $need = array() ): array {
 	$posts  = get_posts(
 		array(
 			'post_type'      => 'rest_dish',
@@ -100,24 +125,86 @@ function rest_dishes_for_menu( int $menu ): array {
 	);
 	$groups = array();
 	foreach ( $posts as $p ) {
+		if ( ( $avoid || $need ) && ! Allergens::fits( (string) Registry::get( $p->ID, 'allergens' ), (string) Registry::get( $p->ID, 'diet' ), $avoid, $need ) ) {
+			continue;
+		}
 		$groups[ Registry::get( $p->ID, 'section' ) ?: '' ][] = $p;
 	}
 	return $groups;
 }
 
-function rest_dishes_render( int $menu ): string {
-	$groups = rest_dishes_for_menu( $menu );
+/** Nutrition facts of a dish: [label, value] pairs. */
+function rest_dishes_nutrition( int $dish ): array {
+	$rows = array(
+		'sodium'  => array( __( 'Sodium', 'rest-dishes' ), 'mg' ),
+		'fat'     => array( __( 'Total fat', 'rest-dishes' ), 'g' ),
+		'sat_fat' => array( __( 'Saturated fat', 'rest-dishes' ), 'g' ),
+		'carbs'   => array( __( 'Carbohydrates', 'rest-dishes' ), 'g' ),
+		'sugars'  => array( __( 'Sugars', 'rest-dishes' ), 'g' ),
+		'protein' => array( __( 'Protein', 'rest-dishes' ), 'g' ),
+	);
+	$out  = array();
+	foreach ( $rows as $key => list( $label, $unit ) ) {
+		$v = (string) Registry::get( $dish, $key );
+		if ( '' !== $v ) {
+			$out[ $key ] = array( $label, number_format_i18n( (float) $v, fmod( (float) $v, 1.0 ) ? 1 : 0 ) . ' ' . $unit );
+		}
+	}
+	return $out;
+}
+
+/**
+ * The guest's menu filter from the address: ?avoid[]=peanuts&diet[]=vegan.
+ *
+ * @return array{0:string[],1:string[]}
+ */
+function rest_dishes_filter_request(): array {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only menu filter.
+	$avoid = isset( $_GET['avoid'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_GET['avoid'] ) ) : array();
+	$need  = isset( $_GET['diet'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_GET['diet'] ) ) : array();
+	// phpcs:enable
+	return array(
+		array_values( array_intersect( array_keys( Allergens::US ), $avoid ) ),
+		array_values( array_intersect( array_keys( Allergens::DIETS ), $need ) ),
+	);
+}
+
+/** Filter form above a US menu. */
+function rest_dishes_filter_form( array $avoid, array $need, bool $es ): string {
+	$out = '<form class="rest-dish-filter" method="get"><fieldset><legend>' . esc_html__( 'Leave out dishes with', 'rest-dishes' ) . '</legend>';
+	foreach ( array_keys( Allergens::US ) as $k ) {
+		$out .= '<label><input type="checkbox" name="avoid[]" value="' . esc_attr( $k ) . '"' . checked( in_array( $k, $avoid, true ), true, false ) . '> ' . esc_html( Allergens::us_label( $k, $es ? 1 : 0 ) ) . '</label> ';
+	}
+	$out .= '</fieldset><fieldset><legend>' . esc_html__( 'Show only', 'rest-dishes' ) . '</legend>';
+	foreach ( array( 'vegan', 'vegetarian', 'gluten_free', 'dairy_free', 'halal', 'kosher' ) as $k ) {
+		$out .= '<label><input type="checkbox" name="diet[]" value="' . esc_attr( $k ) . '"' . checked( in_array( $k, $need, true ), true, false ) . '> ' . esc_html( Allergens::DIETS[ $k ][ $es ? 3 : 1 ] ) . '</label> ';
+	}
+	$out .= '</fieldset><p><button type="submit" class="rest-button rest-button-secondary">' . esc_html__( 'Filter the menu', 'rest-dishes' ) . '</button>';
+	if ( $avoid || $need ) {
+		$out .= ' <a href="' . esc_url( remove_query_arg( array( 'avoid', 'diet' ) ) ) . '">' . esc_html__( 'Show all dishes', 'rest-dishes' ) . '</a>';
+	}
+	$out .= '</p>';
+	if ( $avoid ) {
+		$out .= '<p class="rest-meta" role="status">' . esc_html__( 'Dishes without allergen information are left out. Kitchens share equipment: always tell your server about a food allergy.', 'rest-dishes' ) . '</p>';
+	}
+	return $out . '</form>';
+}
+
+function rest_dishes_render( int $menu, bool $filter = false ): string {
+	$us                   = 'us' === \Grepic\RestCore\market()['allergens'];
+	list( $avoid, $need ) = $filter && $us ? rest_dishes_filter_request() : array( array(), array() );
+	$groups               = rest_dishes_for_menu( $menu, $avoid, $need );
+	$form                 = $filter && $us ? rest_dishes_filter_form( $avoid, $need, str_starts_with( determine_locale(), 'es' ) ) : '';
 	if ( ! $groups ) {
-		return '';
+		return $form && ( $avoid || $need ) ? '<div class="rest-dishes">' . $form . '<p>' . esc_html__( 'No dishes match. Ask your server: the kitchen may be able to adapt a dish.', 'rest-dishes' ) . '</p></div>' : '';
 	}
 	$locale = determine_locale();
-	$us     = 'us' === \Grepic\RestCore\market()['allergens'];
 	$lang   = str_starts_with( $locale, 'cs' ) ? 0 : 1;
 	$es     = str_starts_with( $locale, 'es' );
 	$used   = array();
 	$raw    = false;
 	$kcal   = false;
-	$out    = '<div class="rest-dishes">';
+	$out    = '<div class="rest-dishes">' . $form;
 	foreach ( $groups as $section => $dishes ) {
 		$out .= $section ? '<h3>' . esc_html( $section ) . '</h3>' : '';
 		$out .= '<ul class="rest-dish-list">';
@@ -140,7 +227,7 @@ function rest_dishes_render( int $menu ): string {
 			$out .= '<li class="rest-dish"><div class="rest-dish-head"><span class="rest-dish-name">' . esc_html( get_the_title( $d ) ) . ( $is_raw ? '*' : '' ) . '</span>'
 				. '<span class="rest-dish-price">' . esc_html( Registry::get( $d->ID, 'price' ) ) . '</span></div>'
 				. ( $d->post_excerpt ? '<p>' . esc_html( $d->post_excerpt ) . '</p>' : '' )
-				. '<p class="rest-meta">' . esc_html( implode( ' · ', $meta ) ) . $contain . '</p></li>';
+				. '<p class="rest-meta">' . esc_html( implode( ' · ', $meta ) ) . $contain . '</p>' . rest_dishes_nutrition_html( $d->ID ) . '</li>';
 		}
 		$out .= '</ul>';
 	}
@@ -166,12 +253,30 @@ function rest_dishes_render( int $menu ): string {
 	return $out . '</div>';
 }
 
+function rest_dishes_nutrition_html( int $dish ): string {
+	$rows = rest_dishes_nutrition( $dish );
+	if ( ! $rows ) {
+		return '';
+	}
+	$out = '<details class="rest-nutrition"><summary>' . esc_html__( 'Nutrition', 'rest-dishes' ) . '</summary><dl>';
+	foreach ( $rows as list( $label, $value ) ) {
+		$out .= '<div><dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $value ) . '</dd></div>';
+	}
+	return $out . '</dl></details>';
+}
+
 add_shortcode(
 	'rest_dishes',
 	static function ( $atts ) {
-		$atts = shortcode_atts( array( 'menu' => 0 ), $atts );
+		$atts = shortcode_atts(
+			array(
+				'menu'   => 0,
+				'filter' => '1',
+			),
+			$atts
+		);
 		$menu = absint( $atts['menu'] ) ?: ( is_singular( 'rest_menu' ) ? get_the_ID() : 0 );
-		return $menu ? rest_dishes_render( $menu ) : '';
+		return $menu ? rest_dishes_render( $menu, '1' === (string) $atts['filter'] ) : '';
 	}
 );
 
@@ -180,12 +285,33 @@ add_filter(
 	'the_content',
 	static function ( string $content ): string {
 		if ( is_singular( 'rest_menu' ) && in_the_loop() && is_main_query() ) {
-			$content .= rest_dishes_render( (int) get_the_ID() );
+			$content .= rest_dishes_render( (int) get_the_ID(), true );
 		}
 		return $content;
 	},
 	15
 );
+
+/** schema.org NutritionInformation for a dish, or null. */
+function rest_dishes_nutrition_schema( int $dish ): ?array {
+	$map  = array(
+		'calories' => array( 'calories', ' calories' ),
+		'sodium'   => array( 'sodiumContent', ' mg' ),
+		'fat'      => array( 'fatContent', ' g' ),
+		'sat_fat'  => array( 'saturatedFatContent', ' g' ),
+		'carbs'    => array( 'carbohydrateContent', ' g' ),
+		'sugars'   => array( 'sugarContent', ' g' ),
+		'protein'  => array( 'proteinContent', ' g' ),
+	);
+	$node = array();
+	foreach ( $map as $key => list( $prop, $unit ) ) {
+		$v = (string) Registry::get( $dish, $key );
+		if ( '' !== $v ) {
+			$node[ $prop ] = $v . $unit;
+		}
+	}
+	return $node ? array( '@type' => 'NutritionInformation' ) + $node : null;
+}
 
 /** Menu structured data with sections and items. */
 add_filter(
@@ -213,10 +339,7 @@ add_filter(
 									'price'         => $price,
 									'priceCurrency' => apply_filters( 'rest_currency', 'USD' ),
 								) : null,
-								'nutrition'       => '' !== (string) Registry::get( $d->ID, 'calories' ) ? array(
-									'@type'    => 'NutritionInformation',
-									'calories' => Registry::get( $d->ID, 'calories' ) . ' calories',
-								) : null,
+								'nutrition'       => rest_dishes_nutrition_schema( $d->ID ),
 								'suitableForDiet' => $diets ? array_map( static fn( $x ) => 'https://schema.org/' . $x, array_values( $diets ) ) : null,
 							)
 						);

@@ -13,17 +13,20 @@ Built for US restaurants by default: Settings → General → Restaurant market 
 |---|---|
 | rest-core | Content model, field boxes, REST meta, feature switchboard, site profiles, WP-CLI (`wp restaurant`) |
 | rest-security (required) | Hardening baseline, login attempt limiting |
-| rest-venues | Locations with address, hours ("Mon–Thu 11am–10pm" or 24-hour), contacts, cuisine, price range, accessibility, map, video, social links, Restaurant/BarOrPub structured data, `[rest_venue_info]`, `[rest_other_venues]` |
+| rest-venues | Locations with address, hours ("Mon–Thu 11am–10pm" or 24-hour), contacts, cuisine, price range, accessibility, map, video, social links, Restaurant/BarOrPub structured data, `[rest_venue_info]`, `[rest_other_venues]`, `[rest_open_now]` („Open now · closes 10 PM“, holiday hours from Notices) |
 | rest-menus | Brunch, lunch, dinner, happy hour, kids, dessert, drinks, catering, daily and seasonal menus with "served" times, optional PDF and dates from/to; `[rest_menus kind="happy_hour"]` |
 | rest-reservations | One phone-friendly form for tables, gift cards, private events, catering and apartments: no CAPTCHA (honeypot and timing), email to the venue, confirmation to the guest, requests kept in the admin, JSON endpoint `POST /wp-json/rest-site/v1/requests` |
 | rest-vouchers | Gift cards (eGift or physical) with amount, validity and a balance link, sold through your Toast, Square or Clover gift card page or the form; `[rest_vouchers]` |
 | rest-spaces | Private dining and buyouts: seated/standing capacity, size, amenities, price or food and beverage minimum, floor plan; `[rest_spaces]` |
 | rest-apartments | Apartments: guests, beds, size, amenities, price, booking link; `[rest_apartments]` |
-| rest-dishes | Dishes and drinks with price, portion, calories, the 9 US major allergens ("Contains: milk, wheat") or the 14 EU ones, diet labels (vegan, gluten free, halal, kosher…), raw or undercooked advisory and the allergy notice; MenuItem structured data with USD prices |
+| rest-dishes | Dishes and drinks with price, portion, calories, the 9 US major allergens ("Contains: milk, wheat") or the 14 EU ones, diet labels (vegan, gluten free, halal, kosher…), raw or undercooked advisory and the allergy notice; optional nutrition facts (sodium, fat, carbs, sugars, protein); guest filter „leave out peanuts / show only vegan“ (dishes without allergen data are left out); MenuItem structured data with USD prices |
 | rest-events | Tastings, live music, special dinners: date, price, booking link, Event structured data |
 | rest-notices | Holiday hours, closures and a site-wide banner; special opening hours in structured data |
-| rest-ordering | Own online ordering first (Toast, Square, ChowNow, Olo), then DoorDash, Uber Eats, Grubhub and ezCater catering; pickup hours, curbside, delivery note; outside booking (OpenTable, Resy, Tock, SevenRooms, Yelp) and waitlist; OrderAction in structured data |
+| rest-ordering | Own online ordering first (Toast, Square, ChowNow, Olo), then DoorDash, Uber Eats, Grubhub and ezCater catering; pickup hours, curbside, delivery note; outside booking (OpenTable, Resy, Tock, SevenRooms, Yelp) and waitlist; booking and ordering widgets in the page, framed only from those services' own https domains; OrderAction in structured data |
 | rest-catering | Catering packages: serves, price per person or tray, minimum, lead time, order link or catering inquiry; `[rest_catering]` |
+| rest-team | Chef and team pages: role, venue, bio, awards, Instagram; `[rest_team]` with Person structured data |
+| rest-faq | Guest questions by topic (parking, dress code, kids, dogs, accessibility, corkage); `[rest_faq]` with FAQPage structured data |
+| rest-press | Press mentions and awards, awards first; `[rest_press]`, awards in the Restaurant structured data |
 | rest-reviews | "Review us" links to Google, Yelp, Tripadvisor, OpenTable and guest quotes published only with consent; `[rest_reviews]` |
 | rest-loyalty | Rewards program block with a Join link to your POS loyalty (Toast, Square, Thanx, Punchh); `[rest_loyalty]` |
 | rest-seo | Meta description, Open Graph, opening hours parsed into OpeningHoursSpecification, Organization with all venues, a search check on every venue |

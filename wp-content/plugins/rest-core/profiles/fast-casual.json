@@ -15,6 +15,7 @@
     "rest-jobs",
     "rest-newsletter",
     "rest-seo",
-    "rest-analytics"
+    "rest-analytics",
+    "rest-faq"
   ]
 }
