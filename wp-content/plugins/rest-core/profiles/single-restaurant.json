@@ -1,0 +1,6 @@
+{
+  "id": "single-restaurant",
+  "name": "Single restaurant",
+  "description": "One venue: menus, daily menu, table reservations and gift vouchers.",
+  "features": ["rest-venues", "rest-menus", "rest-reservations", "rest-vouchers"]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "restaurant-group",
+  "name": "Restaurant group",
+  "description": "Several venues under one brand: same page layout per venue, menus, reservations, vouchers, venue hire, apartments and links between venues.",
+  "features": ["rest-venues", "rest-menus", "rest-reservations", "rest-vouchers", "rest-spaces", "rest-apartments"]
+}

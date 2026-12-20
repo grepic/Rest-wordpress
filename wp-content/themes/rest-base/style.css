@@ -1,0 +1,59 @@
+/*
+Theme Name: Rest Base
+Description: Quiet, phone-first theme for restaurants, bars and venue groups: same section order on every venue page, vouchers and reservations always one tap away.
+Version: 0.1.0
+Requires at least: 6.5
+Requires PHP: 8.1
+Author: Grepic Corporation
+License: GPL-2.0-or-later
+Text Domain: rest-base
+*/
+
+:root { --rest-gap: clamp(1rem, 3vw, 2rem); }
+:focus-visible { outline: 3px solid var(--wp--preset--color--accent); outline-offset: 2px; }
+.skip-link:focus { position: fixed; top: .5rem; left: .5rem; z-index: 100; background: #fff; padding: .5rem 1rem; }
+img { max-width: 100%; height: auto; }
+
+/* Header actions: vouchers next to reservations, always visible. */
+.rest-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.rest-actions a { text-decoration: none; }
+
+.rest-button, .rest-request button { display: inline-block; padding: .8rem 1.3rem; min-height: 44px; border: 0; border-radius: 999px; background: var(--wp--preset--color--contrast); color: var(--wp--preset--color--base); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.rest-button:hover, .rest-request button:hover { background: var(--wp--preset--color--accent); color: var(--wp--preset--color--base); }
+
+.rest-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rest-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.rest-card { display: flex; flex-direction: column; gap: .4rem; }
+.rest-card img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; border-radius: 4px; }
+.rest-card h3 { margin: .3rem 0 0; font-size: 1.2rem; }
+.rest-card h3 a { color: inherit; text-decoration: none; }
+.rest-card p { margin: 0; }
+.rest-price { font-size: 1.3rem; font-weight: 700; }
+.rest-meta { color: var(--wp--preset--color--muted); font-size: .95rem; }
+.rest-amenities { margin: .25rem 0; padding-left: 1.1rem; color: var(--wp--preset--color--muted); }
+
+.rest-venue-info { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: 0; }
+.rest-venue-info dt { font-weight: 700; font-size: .85rem; letter-spacing: .02em; color: var(--wp--preset--color--muted); }
+.rest-venue-info dd { margin: .2rem 0 0; }
+.rest-video iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+
+.rest-menus { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+.rest-menu h3 { margin: 0; }
+.rest-pdf::after { content: " ↓"; }
+
+/* Reservation form: one column on phones, large targets. */
+.rest-request { max-width: 40rem; }
+.rest-request form { display: grid; gap: .25rem; }
+.rest-row { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.rest-field { margin: 0 0 .9rem; display: flex; flex-direction: column; gap: .3rem; }
+.rest-field label { font-weight: 600; }
+.rest-request input:not([type=checkbox]), .rest-request select, .rest-request textarea { font: inherit; font-size: 16px; padding: .75rem .85rem; min-height: 44px; border: 1px solid var(--wp--preset--color--muted); border-radius: 6px; background: var(--wp--preset--color--base); color: inherit; width: 100%; }
+.rest-request [aria-invalid=true] { border-color: var(--wp--preset--color--error); border-width: 2px; }
+.rest-field-error { color: var(--wp--preset--color--error); font-weight: 600; }
+.rest-consent label { font-weight: 400; display: flex; gap: .6rem; align-items: flex-start; }
+.rest-consent input { width: 1.4rem; height: 1.4rem; margin-top: .15rem; flex: none; }
+.rest-errors { border: 2px solid var(--wp--preset--color--error); padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+.rest-notice { border-left: 4px solid var(--wp--preset--color--accent); padding: 1rem; background: var(--wp--preset--color--surface); }
+.rest-hp { position: absolute; left: -9999px; }
+
+.rest-section { scroll-margin-top: 5rem; }
+.rest-section + .rest-section { border-top: 1px solid var(--wp--preset--color--border); }

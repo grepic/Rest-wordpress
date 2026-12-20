@@ -1,0 +1,211 @@
+<?php
+/**
+ * Plugin Name:       Rest Venues
+ * Description:       Venues of a restaurant group (restaurant, bar, café): contact, opening hours, map, video and social links, Restaurant structured data and an "our other venues" block.
+ * Version:           0.1.0
+ * Requires at least: 6.5
+ * Requires PHP:      8.1
+ * Requires Plugins:  rest-core
+ * Author:            Grepic Corporation
+ * License:           GPL-2.0-or-later
+ * Text Domain:       rest-venues
+ * Rest Group:        Core
+ *
+ * @package Grepic\Rest
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+use Grepic\RestCore\Registry;
+
+add_action(
+	'rest_core_init',
+	static function ( Registry $r ) {
+		$r->content_type(
+			'rest_venue',
+			array(
+				'label'          => __( 'Venues', 'rest-venues' ),
+				'singular'       => __( 'Venue', 'rest-venues' ),
+				'slug'           => 'venues',
+				'icon'           => 'dashicons-store',
+				'menu_position'  => 20,
+				'supports'       => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'page-attributes' ),
+				'display_fields' => false,
+				'fields'         => array(
+					'kind'              => array(
+						'type'    => 'select',
+						'label'   => __( 'Kind', 'rest-venues' ),
+						'options' => array(
+							'Restaurant'       => __( 'Restaurant', 'rest-venues' ),
+							'BarOrPub'         => __( 'Bar or pub', 'rest-venues' ),
+							'CafeOrCoffeeShop' => __( 'Café', 'rest-venues' ),
+							'Winery'           => __( 'Wine bar', 'rest-venues' ),
+						),
+					),
+					'tagline'           => array( 'label' => __( 'One-line description', 'rest-venues' ) ),
+					'address'           => array(
+						'type'     => 'textarea',
+						'label'    => __( 'Address', 'rest-venues' ),
+						'required' => true,
+					),
+					'phone'             => array(
+						'type'  => 'tel',
+						'label' => __( 'Phone', 'rest-venues' ),
+					),
+					'email'             => array(
+						'type'  => 'email',
+						'label' => __( 'Email', 'rest-venues' ),
+					),
+					'hours'             => array(
+						'type'  => 'textarea',
+						'label' => __( 'Opening hours', 'rest-venues' ),
+						'help'  => __( 'One line per day or group of days, e.g. "Mon–Fri 11:00–23:00".', 'rest-venues' ),
+					),
+					'reservation_email' => array(
+						'type'   => 'email',
+						'label'  => __( 'Send reservations and inquiries to', 'rest-venues' ),
+						'hidden' => true,
+					),
+					'map_url'           => array(
+						'type'  => 'url',
+						'label' => __( 'Map link', 'rest-venues' ),
+					),
+					'video_url'         => array(
+						'type'  => 'url',
+						'label' => __( 'Video (YouTube or Vimeo)', 'rest-venues' ),
+					),
+					'instagram'         => array(
+						'type'  => 'url',
+						'label' => __( 'Instagram', 'rest-venues' ),
+					),
+					'facebook'          => array(
+						'type'  => 'url',
+						'label' => __( 'Facebook', 'rest-venues' ),
+					),
+				),
+				'schema'         => 'rest_venues_schema',
+			)
+		);
+	}
+);
+
+/** Restaurant / BarOrPub structured data. */
+function rest_venues_schema( WP_Post $p ): array {
+	$kind  = Registry::get( $p->ID, 'kind' ) ?: 'Restaurant';
+	$hours = array_values( array_filter( array_map( 'trim', explode( "\n", Registry::get( $p->ID, 'hours' ) ) ) ) );
+	return array_filter(
+		array(
+			'@type'               => $kind,
+			'name'                => get_the_title( $p ),
+			'description'         => Registry::get( $p->ID, 'tagline' ) ?: wp_strip_all_tags( get_the_excerpt( $p ) ),
+			'url'                 => get_permalink( $p ),
+			'telephone'           => Registry::get( $p->ID, 'phone' ),
+			'email'               => Registry::get( $p->ID, 'email' ),
+			'address'             => Registry::get( $p->ID, 'address' ),
+			'openingHours'        => $hours ?: null,
+			'hasMap'              => Registry::get( $p->ID, 'map_url' ),
+			'sameAs'              => array_values( array_filter( array( Registry::get( $p->ID, 'instagram' ), Registry::get( $p->ID, 'facebook' ) ) ) ) ?: null,
+			'image'               => get_the_post_thumbnail_url( $p, 'large' ) ?: null,
+			'acceptsReservations' => function_exists( 'rest_reservations_form' ) ? 'True' : null,
+		)
+	);
+}
+
+/** Venue currently being viewed, or one picked by id; 0 when none. */
+function rest_venues_resolve( $venue ): int {
+	if ( 'current' === $venue || '' === $venue || null === $venue ) {
+		$post = get_post();
+		if ( $post && 'rest_venue' === $post->post_type ) {
+			return $post->ID;
+		}
+		return 0;
+	}
+	return absint( $venue );
+}
+
+/** All published venues in menu order. */
+function rest_venues_all(): array {
+	return get_posts(
+		array(
+			'post_type'      => 'rest_venue',
+			'post_status'    => 'publish',
+			'posts_per_page' => 50,
+			'orderby'        => array(
+				'menu_order' => 'ASC',
+				'title'      => 'ASC',
+			),
+		)
+	);
+}
+
+/**
+ * [rest_venue_info venue="current"]: address, hours and contacts, always in the same order.
+ */
+add_shortcode(
+	'rest_venue_info',
+	static function ( $atts ) {
+		$atts = shortcode_atts( array( 'venue' => 'current' ), $atts );
+		$id   = rest_venues_resolve( $atts['venue'] );
+		if ( ! $id ) {
+			return '';
+		}
+		$rows  = array(
+			__( 'Address', 'rest-venues' )       => nl2br( esc_html( Registry::get( $id, 'address' ) ) ),
+			__( 'Opening hours', 'rest-venues' ) => nl2br( esc_html( Registry::get( $id, 'hours' ) ) ),
+		);
+		$phone = Registry::get( $id, 'phone' );
+		$email = Registry::get( $id, 'email' );
+		if ( $phone ) {
+			$rows[ __( 'Phone', 'rest-venues' ) ] = '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ) . '">' . esc_html( $phone ) . '</a>';
+		}
+		if ( $email ) {
+			$rows[ __( 'Email', 'rest-venues' ) ] = '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>';
+		}
+		$map = Registry::get( $id, 'map_url' );
+		if ( $map ) {
+			$rows[ __( 'Map', 'rest-venues' ) ] = '<a href="' . esc_url( $map ) . '">' . esc_html__( 'Show on map', 'rest-venues' ) . '</a>';
+		}
+		$out = '<dl class="rest-venue-info">';
+		foreach ( $rows as $label => $value ) {
+			if ( '' !== trim( wp_strip_all_tags( $value ) ) ) {
+				$out .= '<div><dt>' . esc_html( $label ) . '</dt><dd>' . $value . '</dd></div>';
+			}
+		}
+		$out  .= '</dl>';
+		$video = Registry::get( $id, 'video_url' );
+		if ( $video ) {
+			$embed = wp_oembed_get( $video );
+			$out  .= $embed ? '<div class="rest-video">' . $embed . '</div>' : '<p><a href="' . esc_url( $video ) . '">' . esc_html__( 'Watch the video', 'rest-venues' ) . '</a></p>';
+		}
+		return $out;
+	}
+);
+
+/**
+ * [rest_other_venues exclude="current" title="…"]: cards linking to the group's other venues.
+ */
+add_shortcode(
+	'rest_other_venues',
+	static function ( $atts ) {
+		$atts    = shortcode_atts(
+			array(
+				'exclude' => 'current',
+				'title'   => __( 'Discover our other venues', 'rest-venues' ),
+			),
+			$atts
+		);
+		$exclude = rest_venues_resolve( $atts['exclude'] );
+		$venues  = array_filter( rest_venues_all(), static fn( $v ) => $v->ID !== $exclude );
+		if ( ! $venues ) {
+			return '';
+		}
+		$out = '<section class="rest-other-venues"><h2>' . esc_html( $atts['title'] ) . '</h2><ul class="rest-cards">';
+		foreach ( $venues as $v ) {
+			$img  = get_the_post_thumbnail( $v, 'medium_large', array( 'loading' => 'lazy' ) );
+			$out .= '<li class="rest-card">' . ( $img ? '<a href="' . esc_url( get_permalink( $v ) ) . '" tabindex="-1" aria-hidden="true">' . $img . '</a>' : '' )
+				. '<h3><a href="' . esc_url( get_permalink( $v ) ) . '">' . esc_html( get_the_title( $v ) ) . '</a></h3>'
+				. '<p>' . esc_html( Registry::get( $v->ID, 'tagline' ) ) . '</p></li>';
+		}
+		return $out . '</ul></section>';
+	}
+);
