@@ -9,6 +9,10 @@ Legenda: **WP** = Rest-wordpress, **D** = Rest-drupal, **N** = Rest-next.
 
 ### Hotovo
 - [x] Designy: 4 přepínatelné designy se stejným HTML (20. 12.) – WordPress: Vzhled → Editor → Styly; Drupal: Vzhled → Nastavení → Design (recepty volí výchozí); Next: REST_THEME. Barvy jsou v Next themes.css, do WP a Drupalu je převádí tools/designs.py (kopie ve složce grepic-sablony/tools), kontrast WCAG AA hlídají testy.
+- [x] Automatické SEO (20. 12.): titulky podle typu, popisky z obsahu, canonical, Open Graph a X karty, obrázek ke sdílení z titulku v barvách designu, drobečková navigace, sitemap bez skrytých stránek, box „Search and sharing“ – rest-seo
+- [x] Alt texty a popisky při nahrání (data fotky, stránka, název souboru, volitelně AI) a seznam Média → To check, videa bez titulků – rest-media
+- [x] Rychlost: WebP/AVIF, velikosti obrázků, cache hlavičky pro návštěvníky, vložené malé CSS, odložené skripty – rest-performance
+- [ ] Rychlost: kritické CSS pro hlavní šablonu změřit na ostrém webu (Lighthouse) a doladit
 - [x] Trh USA jako výchozí: USD, 9 hlavních US alergenů, 12hodinový čas, otevírací doba „Mon thru Thu 11am–10pm“; přepínač na EU a CZ – WP, D, N
 - [x] Pryč Wolt, Foodora, Bolt Food; místo nich vlastní online objednávky (Toast, Square, ChowNow, Olo) jako první, pak DoorDash, Uber Eats, Grubhub a ezCater – WP, D, N
 - [x] Rezervace vlastním formulářem nebo přes OpenTable, Resy, Tock, SevenRooms, Yelp; čekací listina, vyzvednutí u auta (curbside) – WP, D, N
