@@ -14,7 +14,7 @@ final class RestaurantTest extends WP_UnitTestCase {
 	}
 
 	public function test_content_types_are_registered(): void {
-		foreach ( array( 'rest_venue', 'rest_menu', 'rest_voucher', 'rest_space', 'rest_apartment', 'rest_request' ) as $type ) {
+		foreach ( array( 'rest_venue', 'rest_menu', 'rest_voucher', 'rest_space', 'rest_apartment', 'rest_request', 'rest_catering', 'rest_review' ) as $type ) {
 			$this->assertTrue( post_type_exists( $type ), $type );
 		}
 		$this->assertFalse( get_post_type_object( 'rest_request' )->public );
@@ -101,7 +101,9 @@ final class RestaurantTest extends WP_UnitTestCase {
 		}
 		$groups = rest_dishes_for_menu( $menu );
 		$this->assertSame( array( 'Polévky', 'Hlavní jídla' ), array_keys( $groups ) );
+		update_option( 'rest_market', 'cz' );
 		$html = rest_dishes_render( $menu );
+		update_option( 'rest_market', 'us' );
 		$this->assertStringContainsString( '189 Kč', $html );
 		$this->assertStringContainsString( '(1, 9)', $html );
 		$this->assertStringContainsString( 'rest-allergen-legend', $html );
@@ -120,13 +122,62 @@ final class RestaurantTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Christmas closure', do_shortcode( '[rest_today venue=""]' ) );
 	}
 
-	public function test_ordering_adds_venue_fields_and_outside_booking(): void {
+	public function test_us_menu_shows_allergens_calories_and_advisories(): void {
+		$menu = self::factory()->post->create( array( 'post_type' => 'rest_menu', 'post_status' => 'publish', 'post_title' => 'Dinner' ) );
+		$dish = self::factory()->post->create( array( 'post_type' => 'rest_dish', 'post_status' => 'publish', 'post_title' => 'Tuna tartare' ) );
+		foreach ( array( 'menu' => (string) $menu, 'section' => 'Raw bar', 'price' => '$18', 'allergens' => 'fish, soy, sesame', 'calories' => '420', 'raw' => '1' ) as $k => $v ) {
+			update_post_meta( $dish, 'rest_' . $k, $v );
+		}
+		$html = rest_dishes_render( $menu );
+		$this->assertStringContainsString( 'Contains: Fish, Soy, Sesame', $html );
+		$this->assertStringContainsString( 'Tuna tartare*', $html );
+		$this->assertStringContainsString( '420 cal', $html );
+		$this->assertStringContainsString( 'undercooked', $html );
+		$this->assertStringContainsString( '2,000 calories a day', $html );
+		$this->assertStringContainsString( 'food allergy', $html );
+		$this->assertStringNotContainsString( 'rest-allergen-legend', $html );
+	}
+
+	public function test_ordering_us_services_and_outside_booking(): void {
 		$keys = array_keys( Registry::instance()->fields( 'rest_venue' ) );
-		$this->assertContains( 'order_wolt', $keys );
-		$this->assertContains( 'booking_url', $keys );
-		$v = $this->venue( 'Bistro', array( 'order_wolt' => 'https://wolt.com/x', 'booking_url' => 'https://restu.cz/x' ) );
-		$this->assertStringContainsString( 'Wolt', rest_ordering_buttons( $v ) );
-		$this->assertStringContainsString( 'https://restu.cz/x', do_shortcode( '[rest_reservation venue="' . $v . '"]' ) );
+		foreach ( array( 'order_online', 'order_doordash', 'order_ubereats', 'order_grubhub', 'order_catering', 'booking_url', 'waitlist_url', 'curbside' ) as $k ) {
+			$this->assertContains( $k, $keys );
+		}
+		$this->assertNotContains( 'order_wolt', $keys );
+		$v    = $this->venue( 'Bistro', array( 'order_online' => 'https://order.toasttab.com/bistro', 'order_doordash' => 'https://www.doordash.com/store/1', 'booking_url' => 'https://www.opentable.com/r/bistro', 'curbside' => '1' ) );
+		$html = rest_ordering_buttons( $v );
+		$this->assertLessThan( strpos( $html, 'DoorDash' ), strpos( $html, 'Order online for pickup' ) );
+		$this->assertStringContainsString( 'Curbside pickup available.', $html );
+		$this->assertStringContainsString( 'https://www.opentable.com/r/bistro', do_shortcode( '[rest_reservation venue="' . $v . '"]' ) );
+		$node = rest_venues_schema( get_post( $v ) );
+		$this->assertSame( 'OrderAction', $node['potentialAction']['@type'] );
+		$this->assertSame( 'https://www.opentable.com/r/bistro', $node['acceptsReservations'] );
+	}
+
+	public function test_catering_reviews_and_loyalty(): void {
+		$v = $this->venue( 'Bistro', array( 'review_google' => 'https://g.page/r/abc/review', 'review_yelp' => 'https://phish.example/yelp' ) );
+		$c = self::factory()->post->create( array( 'post_type' => 'rest_catering', 'post_status' => 'publish', 'post_title' => 'Taco bar' ) );
+		update_post_meta( $c, 'rest_serves', '10–12 people' );
+		update_post_meta( $c, 'rest_price', '$18 per person' );
+		$html = do_shortcode( '[rest_catering]' );
+		$this->assertStringContainsString( 'Serves 10–12 people', $html );
+		$this->assertStringContainsString( 'type=catering', $html );
+
+		$q = self::factory()->post->create( array( 'post_type' => 'rest_review', 'post_status' => 'publish', 'post_title' => 'Best brunch in town', 'post_excerpt' => 'Best brunch in town' ) );
+		update_post_meta( $q, 'rest_guest', 'Ana P.' );
+		rest_reviews_enforce_consent( $q );
+		$this->assertSame( 'draft', get_post_status( $q ), 'no consent, no publishing' );
+		update_post_meta( $q, 'rest_consent', '1' );
+		wp_update_post( array( 'ID' => $q, 'post_status' => 'publish' ) );
+		$html = do_shortcode( '[rest_reviews venue="' . $v . '"]' );
+		$this->assertStringContainsString( 'Ana P.', $html );
+		$this->assertStringContainsString( 'Review us on Google', $html );
+		$this->assertStringNotContainsString( 'phish.example', $html );
+
+		$this->assertSame( '', do_shortcode( '[rest_loyalty]' ) );
+		update_option( 'rest_loyalty_url', 'https://bistro.toasttab.com/rewards' );
+		update_option( 'rest_loyalty_text', 'Earn a point for every dollar.' );
+		$this->assertStringContainsString( 'Join and start earning', do_shortcode( '[rest_loyalty]' ) );
 	}
 
 	public function test_upcoming_events(): void {

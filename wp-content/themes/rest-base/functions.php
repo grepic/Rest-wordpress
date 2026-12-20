@@ -46,7 +46,7 @@ add_action(
 add_action(
 	'init',
 	static function () {
-		$tags = array( 'rest_venue_info', 'rest_other_venues', 'rest_menus', 'rest_dishes', 'rest_reservation', 'rest_vouchers', 'rest_spaces', 'rest_apartments', 'rest_events', 'rest_today', 'rest_order', 'rest_newsletter', 'rest_languages' );
+		$tags = array( 'rest_venue_info', 'rest_other_venues', 'rest_menus', 'rest_dishes', 'rest_reservation', 'rest_vouchers', 'rest_spaces', 'rest_apartments', 'rest_events', 'rest_today', 'rest_order', 'rest_newsletter', 'rest_languages', 'rest_catering', 'rest_reviews', 'rest_loyalty' );
 		foreach ( $tags as $tag ) {
 			if ( ! shortcode_exists( $tag ) ) {
 				add_shortcode( $tag, '__return_empty_string' );

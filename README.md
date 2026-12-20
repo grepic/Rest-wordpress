@@ -7,25 +7,30 @@ feature is its own plugin, switched on per project.
 
 ## Features
 
+Built for US restaurants by default: Settings → General → Restaurant market sets USD, the 9 major allergens and the 12-hour clock (Europe and Czech Republic are the other choices).
+
 | Plugin | What it adds |
 |---|---|
 | rest-core | Content model, field boxes, REST meta, feature switchboard, site profiles, WP-CLI (`wp restaurant`) |
 | rest-security (required) | Hardening baseline, login attempt limiting |
-| rest-venues | Venues with address, hours, contacts, map, video, social links, Restaurant/BarOrPub structured data, `[rest_venue_info]`, `[rest_other_venues]` |
-| rest-menus | À la carte, daily, drinks, seasonal and group menus with optional PDF and dates from/to; `[rest_menus kind="daily" show="full"]` |
-| rest-reservations | One phone-friendly form for tables, vouchers, venue hire and apartments: no CAPTCHA (honeypot and timing), email to the venue, confirmation to the guest, requests kept in the admin, JSON endpoint `POST /wp-json/rest-site/v1/requests` |
-| rest-vouchers | Gift vouchers with price and validity, `[rest_vouchers]` (order through the form or an outside shop) |
-| rest-spaces | Venue hire: seated/standing capacity, size, amenities, price, floor plan; `[rest_spaces]` |
+| rest-venues | Locations with address, hours ("Mon–Thu 11am–10pm" or 24-hour), contacts, cuisine, price range, accessibility, map, video, social links, Restaurant/BarOrPub structured data, `[rest_venue_info]`, `[rest_other_venues]` |
+| rest-menus | Brunch, lunch, dinner, happy hour, kids, dessert, drinks, catering, daily and seasonal menus with "served" times, optional PDF and dates from/to; `[rest_menus kind="happy_hour"]` |
+| rest-reservations | One phone-friendly form for tables, gift cards, private events, catering and apartments: no CAPTCHA (honeypot and timing), email to the venue, confirmation to the guest, requests kept in the admin, JSON endpoint `POST /wp-json/rest-site/v1/requests` |
+| rest-vouchers | Gift cards (eGift or physical) with amount, validity and a balance link, sold through your Toast, Square or Clover gift card page or the form; `[rest_vouchers]` |
+| rest-spaces | Private dining and buyouts: seated/standing capacity, size, amenities, price or food and beverage minimum, floor plan; `[rest_spaces]` |
 | rest-apartments | Apartments: guests, beds, size, amenities, price, booking link; `[rest_apartments]` |
-| rest-dishes | Dishes and drinks with price, portion, the 14 EU allergens and diet labels, grouped into sections; MenuItem structured data |
+| rest-dishes | Dishes and drinks with price, portion, calories, the 9 US major allergens ("Contains: milk, wheat") or the 14 EU ones, diet labels (vegan, gluten free, halal, kosher…), raw or undercooked advisory and the allergy notice; MenuItem structured data with USD prices |
 | rest-events | Tastings, live music, special dinners: date, price, booking link, Event structured data |
 | rest-notices | Holiday hours, closures and a site-wide banner; special opening hours in structured data |
-| rest-ordering | Wolt, Foodora, Bolt Food or own e-shop links, takeaway hours, outside booking system (Restu, Reservio, TheFork, OpenTable) |
+| rest-ordering | Own online ordering first (Toast, Square, ChowNow, Olo), then DoorDash, Uber Eats, Grubhub and ezCater catering; pickup hours, curbside, delivery note; outside booking (OpenTable, Resy, Tock, SevenRooms, Yelp) and waitlist; OrderAction in structured data |
+| rest-catering | Catering packages: serves, price per person or tray, minimum, lead time, order link or catering inquiry; `[rest_catering]` |
+| rest-reviews | "Review us" links to Google, Yelp, Tripadvisor, OpenTable and guest quotes published only with consent; `[rest_reviews]` |
+| rest-loyalty | Rewards program block with a Join link to your POS loyalty (Toast, Square, Thanx, Punchh); `[rest_loyalty]` |
 | rest-seo | Meta description, Open Graph, opening hours parsed into OpeningHoursSpecification, Organization with all venues, a search check on every venue |
 | rest-jobs | Jobs with JobPosting structured data |
 | rest-newsletter | Newsletter with double opt-in, unsubscribe, CSV, webhook, JSON endpoint |
 | rest-analytics | GA4 with consent banner and Consent Mode v2 |
-| rest-multilingual | Czech, English, German… through Polylang or WPML, language switcher |
+| rest-multilingual | English and Spanish (or any language) through Polylang or WPML, language switcher |
 
 **rest-base** is a quiet block theme: reservations and vouchers sit side by side
 in the header, every venue page uses the same headings in the same order

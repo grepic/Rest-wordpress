@@ -14,7 +14,9 @@ $integration = false !== strpos( $argv_str, 'integration' ) || getenv( 'REST_INT
 if ( ! $integration ) {
 	define( 'ABSPATH', $root . '/vendor/wordpress/wordpress/' );
 	$p = $root . '/wp-content/plugins';
+	require_once $p . '/rest-core/includes/Market.php';
 	require_once $p . '/rest-core/includes/Sanitizer.php';
+	require_once $p . '/rest-reviews/includes/Reviews.php';
 	require_once $p . '/rest-core/includes/Profiles.php';
 	require_once $p . '/rest-reservations/includes/Request.php';
 	require_once $p . '/rest-dishes/includes/Allergens.php';

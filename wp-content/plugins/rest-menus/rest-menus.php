@@ -48,7 +48,18 @@ add_action(
 							'drinks'     => __( 'Drinks', 'rest-menus' ),
 							'seasonal'   => __( 'Seasonal', 'rest-menus' ),
 							'group'      => __( 'Group and event menu', 'rest-menus' ),
+							'brunch'     => __( 'Brunch', 'rest-menus' ),
+							'lunch'      => __( 'Lunch', 'rest-menus' ),
+							'dinner'     => __( 'Dinner', 'rest-menus' ),
+							'happy_hour' => __( 'Happy hour', 'rest-menus' ),
+							'kids'       => __( 'Kids', 'rest-menus' ),
+							'dessert'    => __( 'Dessert', 'rest-menus' ),
+							'catering'   => __( 'Catering', 'rest-menus' ),
 						),
+					),
+					'served'     => array(
+						'label' => __( 'Served', 'rest-menus' ),
+						'help'  => __( 'E.g. "Mon–Fri 3–6pm" for happy hour or "Sat & Sun 10am–2pm" for brunch.', 'rest-menus' ),
 					),
 					'file'       => array(
 						'type'  => 'attachment',
@@ -141,10 +152,14 @@ add_shortcode(
 		}
 		$out = '<ul class="rest-menus">';
 		foreach ( $menus as $m ) {
-			$file = (int) Registry::get( $m->ID, 'file' );
-			$pdf  = $file ? wp_get_attachment_url( $file ) : '';
-			$out .= '<li class="rest-menu">';
-			$out .= '<h3><a href="' . esc_url( get_permalink( $m ) ) . '">' . esc_html( get_the_title( $m ) ) . '</a></h3>';
+			$file   = (int) Registry::get( $m->ID, 'file' );
+			$pdf    = $file ? wp_get_attachment_url( $file ) : '';
+			$out   .= '<li class="rest-menu">';
+			$out   .= '<h3><a href="' . esc_url( get_permalink( $m ) ) . '">' . esc_html( get_the_title( $m ) ) . '</a></h3>';
+			$served = Registry::get( $m->ID, 'served' );
+			if ( $served ) {
+				$out .= '<p class="rest-meta">' . esc_html( $served ) . '</p>';
+			}
 			if ( 'full' === $atts['show'] ) {
 				$out .= '<div class="rest-menu-text">' . apply_filters( 'the_content', $m->post_content ) . '</div>';
 			}
@@ -164,6 +179,10 @@ add_filter(
 	static function ( string $content ): string {
 		if ( ! is_singular( 'rest_menu' ) || ! in_the_loop() ) {
 			return $content;
+		}
+		$served = Registry::get( get_the_ID(), 'served' );
+		if ( $served ) {
+			$content = '<p class="rest-meta">' . esc_html__( 'Served:', 'rest-menus' ) . ' ' . esc_html( $served ) . '</p>' . $content;
 		}
 		$file = (int) Registry::get( get_the_ID(), 'file' );
 		if ( ! $file ) {

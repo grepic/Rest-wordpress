@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Rest Vouchers
- * Description:       Gift vouchers with price, validity and a short text, a vouchers section that sits next to reservations, and orders through the inquiry form or an outside shop link.
+ * Description:       Gift cards (and gift vouchers): eGift and physical cards, set amounts or any amount, sold through your POS gift card page (Toast, Square, Clover) or the inquiry form, plus a balance check link.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -24,39 +24,54 @@ add_action(
 		$r->content_type(
 			'rest_voucher',
 			array(
-				'label'          => __( 'Vouchers', 'rest-vouchers' ),
-				'singular'       => __( 'Voucher', 'rest-vouchers' ),
-				'slug'           => 'vouchers',
+				'label'          => __( 'Gift cards', 'rest-vouchers' ),
+				'singular'       => __( 'Gift card', 'rest-vouchers' ),
+				'slug'           => 'gift-cards',
 				'icon'           => 'dashicons-tickets-alt',
 				'display_fields' => false,
 				'supports'       => array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes' ),
 				'fields'         => array(
-					'venue'    => array(
+					'venue'       => array(
 						'type'      => 'post',
 						'post_type' => 'rest_venue',
 						'label'     => __( 'Venue', 'rest-vouchers' ),
 						'help'      => __( 'Leave empty if it applies to all venues.', 'rest-vouchers' ),
 					),
-					'price'    => array(
+					'price'       => array(
 						'label'    => __( 'Price', 'rest-vouchers' ),
 						'required' => true,
-						'help'     => __( 'As guests should see it, e.g. "1 000 Kč".', 'rest-vouchers' ),
+						'help'     => __( 'As guests should see it, e.g. "$50" or "Any amount from $25".', 'rest-vouchers' ),
 					),
-					'validity' => array(
+					'validity'    => array(
 						'label' => __( 'Validity', 'rest-vouchers' ),
-						'help'  => __( 'E.g. "12 months from purchase".', 'rest-vouchers' ),
+						'help'  => __( 'E.g. "Never expires". Under federal law gift cards are valid at least 5 years; many states allow no expiry at all.', 'rest-vouchers' ),
 					),
-					'buy_url'  => array(
+					'buy_url'     => array(
 						'type'  => 'url',
-						'label' => __( 'Buy online (outside shop)', 'rest-vouchers' ),
+						'label' => __( 'Buy online (your Toast, Square or Clover gift card page)', 'rest-vouchers' ),
 						'help'  => __( 'Leave empty to take orders through the inquiry form.', 'rest-vouchers' ),
+					),
+					'kind'        => array(
+						'type'    => 'select',
+						'label'   => __( 'Kind', 'rest-vouchers' ),
+						'options' => array(
+							'egift'    => __( 'eGift card (by email)', 'rest-vouchers' ),
+							'physical' => __( 'Physical card', 'rest-vouchers' ),
+							'both'     => __( 'eGift or physical', 'rest-vouchers' ),
+							'voucher'  => __( 'Experience voucher', 'rest-vouchers' ),
+						),
+					),
+					'balance_url' => array(
+						'type'  => 'url',
+						'label' => __( 'Check balance link', 'rest-vouchers' ),
 					),
 				),
 				'schema'         => static fn( WP_Post $p ) => array(
-					'@type' => 'Offer',
-					'name'  => get_the_title( $p ),
-					'url'   => get_permalink( $p ),
-					'price' => Registry::get( $p->ID, 'price' ),
+					'@type'         => 'Offer',
+					'name'          => get_the_title( $p ),
+					'url'           => get_permalink( $p ),
+					'price'         => \Grepic\RestCore\Market::price_number( Registry::get( $p->ID, 'price' ) ) ?: null,
+					'priceCurrency' => apply_filters( 'rest_currency', 'USD' ),
 				),
 			)
 		);
@@ -73,7 +88,7 @@ add_shortcode(
 		$atts     = shortcode_atts(
 			array(
 				'venue' => '',
-				'title' => __( 'Gift vouchers', 'rest-vouchers' ),
+				'title' => __( 'Gift cards', 'rest-vouchers' ),
 				'form'  => '#rest-request',
 			),
 			$atts

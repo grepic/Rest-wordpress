@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 const VERSION = '0.1.0';
 const DIR     = __DIR__;
 
+require_once __DIR__ . '/includes/Market.php';
 require_once __DIR__ . '/includes/Sanitizer.php';
 require_once __DIR__ . '/includes/Registry.php';
 require_once __DIR__ . '/includes/MetaBox.php';
@@ -61,3 +62,47 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 function registry(): Registry {
 	return Registry::instance();
 }
+
+/**
+ * The market the site serves: "us" (default), "eu" or "cz". Settings → General.
+ *
+ * @return array{code:string,currency:string,allergens:string,clock:int,locale:string}
+ */
+function market(): array {
+	$code = (string) apply_filters( 'rest_market', get_option( 'rest_market', 'us' ) );
+	return array( 'code' => isset( Market::MARKETS[ $code ] ) ? $code : 'us' ) + Market::get( $code );
+}
+
+add_filter( 'rest_currency', static fn() => market()['currency'], 5 );
+
+add_action(
+	'admin_init',
+	static function () {
+		register_setting(
+			'general',
+			'rest_market',
+			array(
+				'type'              => 'string',
+				'default'           => 'us',
+				'sanitize_callback' => static fn( $v ) => isset( Market::MARKETS[ $v ] ) ? $v : 'us',
+			)
+		);
+		add_settings_field(
+			'rest_market',
+			__( 'Restaurant market', 'rest-core' ),
+			static function () {
+				$v = get_option( 'rest_market', 'us' );
+				echo '<select name="rest_market">';
+				foreach ( array(
+					'us' => __( 'United States: USD, the 9 major allergens, 12-hour clock', 'rest-core' ),
+					'eu' => __( 'Europe: EUR, the 14 EU allergens, 24-hour clock', 'rest-core' ),
+					'cz' => __( 'Czech Republic: CZK, the 14 EU allergens, 24-hour clock', 'rest-core' ),
+				) as $k => $label ) {
+					echo '<option value="' . esc_attr( $k ) . '"' . selected( $v, $k, false ) . '>' . esc_html( $label ) . '</option>';
+				}
+				echo '</select>';
+			},
+			'general'
+		);
+	}
+);

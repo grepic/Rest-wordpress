@@ -14,8 +14,11 @@ $rest_sections = array(
 	array( 'menus', __( 'Menus', 'rest-base' ), '[rest_menus]' ),
 	array( 'book', '', '[rest_reservation title="' . esc_attr__( 'Book a table', 'rest-base' ) . '"]' ),
 	array( 'events', '', '[rest_events venue="current" title="' . esc_attr__( 'Coming up', 'rest-base' ) . '"]' ),
-	array( 'vouchers', '', '[rest_vouchers venue="current" title="' . esc_attr__( 'Gift vouchers', 'rest-base' ) . '"]' ),
-	array( 'spaces', '', '[rest_spaces venue="current" title="' . esc_attr__( 'Private events and venue hire', 'rest-base' ) . '"]' ),
+	array( 'vouchers', '', '[rest_vouchers venue="current" title="' . esc_attr__( 'Gift cards', 'rest-base' ) . '"]' ),
+	array( 'catering', '', '[rest_catering venue="current" title="' . esc_attr__( 'Catering', 'rest-base' ) . '"]' ),
+	array( 'spaces', '', '[rest_spaces venue="current" title="' . esc_attr__( 'Private dining & events', 'rest-base' ) . '"]' ),
+	array( 'reviews', '', '[rest_reviews venue="current" title="' . esc_attr__( 'What guests say', 'rest-base' ) . '"]' ),
+	array( 'rewards', '', '[rest_loyalty]' ),
 	array( 'apartments', '', '[rest_apartments title="' . esc_attr__( 'Stay with us', 'rest-base' ) . '"]' ),
 	array( 'more', '', '[rest_other_venues title="' . esc_attr__( 'Discover our other venues', 'rest-base' ) . '"]' ),
 );

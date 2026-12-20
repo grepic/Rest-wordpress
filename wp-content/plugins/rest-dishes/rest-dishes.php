@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Rest Dishes
- * Description:       Dishes and drinks with prices, portion, the 14 EU allergens and diet labels, grouped into menu sections, so menus read well on phones, in search results and as structured data.
+ * Description:       Dishes and drinks with prices, portion, calories, allergens (the 9 US major allergens or the 14 EU ones) and diet labels, grouped into menu sections, so menus read well on phones, in search results and as structured data.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -49,19 +49,29 @@ add_action(
 					'price'     => array(
 						'label'    => __( 'Price', 'rest-dishes' ),
 						'required' => true,
-						'help'     => __( 'As guests should see it, e.g. "189 Kč" or "189".', 'rest-dishes' ),
+						'help'     => __( 'As guests should see it, e.g. "$18" or "18".', 'rest-dishes' ),
 					),
 					'portion'   => array(
 						'label' => __( 'Portion', 'rest-dishes' ),
-						'help'  => __( 'E.g. 150 g, 0,5 l.', 'rest-dishes' ),
+						'help'  => __( 'E.g. 8 oz, 12 oz pour, 150 g.', 'rest-dishes' ),
 					),
 					'allergens' => array(
 						'label' => __( 'Allergens', 'rest-dishes' ),
-						'help'  => __( 'Numbers 1–14, e.g. "1, 3, 7".', 'rest-dishes' ),
+						'help'  => __( 'US: words, e.g. "milk, egg, wheat" (milk, egg, fish, shellfish, tree nuts, peanuts, wheat, soy, sesame). EU market: numbers 1–14.', 'rest-dishes' ),
+					),
+					'calories'  => array(
+						'type'  => 'number',
+						'label' => __( 'Calories', 'rest-dishes' ),
+						'help'  => __( 'Required on menus of chains with 20 or more locations (FDA menu labeling).', 'rest-dishes' ),
+					),
+					'raw'       => array(
+						'type'  => 'checkbox',
+						'label' => __( 'Served raw or undercooked, or can be', 'rest-dishes' ),
+						'help'  => __( 'Adds an asterisk and the consumer advisory under the menu (FDA Food Code 3-603.11).', 'rest-dishes' ),
 					),
 					'diet'      => array(
 						'label' => __( 'Diet labels', 'rest-dishes' ),
-						'help'  => __( 'Any of: vegan, vegetarian, gluten_free, lactose_free, spicy.', 'rest-dishes' ),
+						'help'  => __( 'Any of: vegan, vegetarian, gluten_free, dairy_free, nut_free, lactose_free, halal, kosher, spicy.', 'rest-dishes' ),
 					),
 				),
 			)
@@ -100,32 +110,58 @@ function rest_dishes_render( int $menu ): string {
 	if ( ! $groups ) {
 		return '';
 	}
-	$lang = str_starts_with( determine_locale(), 'cs' ) ? 0 : 1;
-	$used = array();
-	$out  = '<div class="rest-dishes">';
+	$locale = determine_locale();
+	$us     = 'us' === \Grepic\RestCore\market()['allergens'];
+	$lang   = str_starts_with( $locale, 'cs' ) ? 0 : 1;
+	$es     = str_starts_with( $locale, 'es' );
+	$used   = array();
+	$raw    = false;
+	$kcal   = false;
+	$out    = '<div class="rest-dishes">';
 	foreach ( $groups as $section => $dishes ) {
 		$out .= $section ? '<h3>' . esc_html( $section ) . '</h3>' : '';
 		$out .= '<ul class="rest-dish-list">';
 		foreach ( $dishes as $d ) {
-			$all   = Allergens::parse( Registry::get( $d->ID, 'allergens' ) );
-			$used  = array_merge( $used, $all );
-			$diets = array_map( static fn( $k ) => Allergens::DIETS[ $k ][ $lang ], Allergens::diets( Registry::get( $d->ID, 'diet' ) ) );
-			$out  .= '<li class="rest-dish"><div class="rest-dish-head"><span class="rest-dish-name">' . esc_html( get_the_title( $d ) ) . '</span>'
+			$text   = Registry::get( $d->ID, 'allergens' );
+			$diets  = array_map( static fn( $k ) => Allergens::DIETS[ $k ][ $es ? 3 : $lang ], Allergens::diets( Registry::get( $d->ID, 'diet' ) ) );
+			$is_raw = (bool) Registry::get( $d->ID, 'raw' );
+			$cal    = Registry::get( $d->ID, 'calories' );
+			$raw    = $raw || $is_raw;
+			$kcal   = $kcal || '' !== (string) $cal;
+			if ( $us ) {
+				$keys    = Allergens::us( $text );
+				$contain = $keys ? ' <span class="rest-allergens">' . esc_html__( 'Contains:', 'rest-dishes' ) . ' ' . esc_html( implode( ', ', array_map( static fn( $k ) => Allergens::us_label( $k, $es ? 1 : 0 ), $keys ) ) ) . '</span>' : '';
+			} else {
+				$all     = Allergens::parse( $text );
+				$used    = array_merge( $used, $all );
+				$contain = $all ? ' <span class="rest-allergens" title="' . esc_attr__( 'Allergens', 'rest-dishes' ) . '">(' . esc_html( implode( ', ', $all ) ) . ')</span>' : '';
+			}
+			$meta = array_filter( array( Registry::get( $d->ID, 'portion' ), '' !== (string) $cal ? sprintf( /* translators: %s: calories. */ __( '%s cal', 'rest-dishes' ), number_format_i18n( (float) $cal ) ) : '', implode( ', ', $diets ) ) );
+			$out .= '<li class="rest-dish"><div class="rest-dish-head"><span class="rest-dish-name">' . esc_html( get_the_title( $d ) ) . ( $is_raw ? '*' : '' ) . '</span>'
 				. '<span class="rest-dish-price">' . esc_html( Registry::get( $d->ID, 'price' ) ) . '</span></div>'
 				. ( $d->post_excerpt ? '<p>' . esc_html( $d->post_excerpt ) . '</p>' : '' )
-				. '<p class="rest-meta">' . esc_html( implode( ' · ', array_filter( array( Registry::get( $d->ID, 'portion' ), implode( ', ', $diets ) ) ) ) )
-				. ( $all ? ' <span class="rest-allergens" title="' . esc_attr__( 'Allergens', 'rest-dishes' ) . '">(' . esc_html( implode( ', ', $all ) ) . ')</span>' : '' ) . '</p></li>';
+				. '<p class="rest-meta">' . esc_html( implode( ' · ', $meta ) ) . $contain . '</p></li>';
 		}
 		$out .= '</ul>';
 	}
-	$used = array_values( array_unique( $used ) );
-	sort( $used );
-	if ( $used ) {
-		$out .= '<details class="rest-allergen-legend"><summary>' . esc_html__( 'Allergens', 'rest-dishes' ) . '</summary><ol>';
-		foreach ( array_keys( Allergens::LIST ) as $n ) {
-			$out .= '<li value="' . (int) $n . '"' . ( in_array( $n, $used, true ) ? '' : ' class="rest-muted"' ) . '>' . esc_html( Allergens::label( $n, $lang ) ) . '</li>';
+	if ( $us ) {
+		$out .= '<p class="rest-meta rest-allergy-notice">' . esc_html__( 'Before placing your order, please inform your server if a person in your party has a food allergy.', 'rest-dishes' ) . '</p>';
+	} else {
+		$used = array_values( array_unique( $used ) );
+		sort( $used );
+		if ( $used ) {
+			$out .= '<details class="rest-allergen-legend"><summary>' . esc_html__( 'Allergens', 'rest-dishes' ) . '</summary><ol>';
+			foreach ( array_keys( Allergens::LIST ) as $n ) {
+				$out .= '<li value="' . (int) $n . '"' . ( in_array( $n, $used, true ) ? '' : ' class="rest-muted"' ) . '>' . esc_html( Allergens::label( $n, $lang ) ) . '</li>';
+			}
+			$out .= '</ol></details>';
 		}
-		$out .= '</ol></details>';
+	}
+	if ( $raw ) {
+		$out .= '<p class="rest-meta rest-raw-advisory">' . esc_html__( '* Consuming raw or undercooked meats, poultry, seafood, shellfish or eggs may increase your risk of foodborne illness.', 'rest-dishes' ) . '</p>';
+	}
+	if ( $kcal ) {
+		$out .= '<p class="rest-meta">' . esc_html__( '2,000 calories a day is used for general nutrition advice, but calorie needs vary. Additional nutrition information available upon request.', 'rest-dishes' ) . '</p>';
 	}
 	return $out . '</div>';
 }
@@ -165,7 +201,7 @@ add_filter(
 				'name'        => $name ?: get_the_title(),
 				'hasMenuItem' => array_map(
 					static function ( WP_Post $d ) {
-						$price = preg_replace( '/[^\d.,]/', '', Registry::get( $d->ID, 'price' ) );
+						$price = \Grepic\RestCore\Market::price_number( Registry::get( $d->ID, 'price' ) );
 						$diets = array_filter( array_map( static fn( $k ) => Allergens::DIETS[ $k ][2], Allergens::diets( Registry::get( $d->ID, 'diet' ) ) ) );
 						return array_filter(
 							array(
@@ -174,8 +210,12 @@ add_filter(
 								'description'     => $d->post_excerpt,
 								'offers'          => $price ? array(
 									'@type'         => 'Offer',
-									'price'         => str_replace( ',', '.', $price ),
-									'priceCurrency' => apply_filters( 'rest_currency', 'CZK' ),
+									'price'         => $price,
+									'priceCurrency' => apply_filters( 'rest_currency', 'USD' ),
+								) : null,
+								'nutrition'       => '' !== (string) Registry::get( $d->ID, 'calories' ) ? array(
+									'@type'    => 'NutritionInformation',
+									'calories' => Registry::get( $d->ID, 'calories' ) . ' calories',
 								) : null,
 								'suitableForDiet' => $diets ? array_map( static fn( $x ) => 'https://schema.org/' . $x, array_values( $diets ) ) : null,
 							)

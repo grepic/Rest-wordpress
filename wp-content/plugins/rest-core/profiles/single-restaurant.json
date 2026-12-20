@@ -1,15 +1,19 @@
 {
   "id": "single-restaurant",
   "name": "Single restaurant",
-  "description": "One venue: menus, daily menu, table reservations and gift vouchers.",
+  "description": "One US restaurant: menus with prices, allergens and calories, online ordering and delivery links, reservations or waitlist, gift cards, reviews and rewards.",
   "features": [
     "rest-venues",
     "rest-menus",
-    "rest-reservations",
-    "rest-vouchers",
     "rest-dishes",
-    "rest-notices",
+    "rest-reservations",
     "rest-ordering",
+    "rest-vouchers",
+    "rest-reviews",
+    "rest-loyalty",
+    "rest-events",
+    "rest-notices",
+    "rest-newsletter",
     "rest-seo",
     "rest-analytics"
   ]

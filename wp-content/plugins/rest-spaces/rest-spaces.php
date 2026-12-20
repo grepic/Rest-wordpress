@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Rest Spaces
- * Description:       Venue hire: rooms and spaces with seated and standing capacity, size, amenities and price, with inquiries through the inquiry form.
+ * Description:       Private dining and events: rooms and buyouts with seated and standing capacity, size, amenities, minimum spend or price, with event inquiries through the inquiry form.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -24,9 +24,9 @@ add_action(
 		$r->content_type(
 			'rest_space',
 			array(
-				'label'    => __( 'Spaces for hire', 'rest-spaces' ),
+				'label'    => __( 'Private dining & events', 'rest-spaces' ),
 				'singular' => __( 'Space', 'rest-spaces' ),
-				'slug'     => 'spaces',
+				'slug'     => 'private-events',
 				'icon'     => 'dashicons-groups',
 				'supports' => array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes' ),
 				'fields'   => array(
@@ -53,7 +53,10 @@ add_action(
 						'label' => __( 'Amenities', 'rest-spaces' ),
 						'help'  => __( 'One per line, e.g. projector, sound system, private bar, terrace.', 'rest-spaces' ),
 					),
-					'price'             => array( 'label' => __( 'Price', 'rest-spaces' ) ),
+					'price'             => array(
+						'label' => __( 'Price or food and beverage minimum', 'rest-spaces' ),
+						'help'  => __( 'E.g. "$2,500 minimum on Friday and Saturday".', 'rest-spaces' ),
+					),
 					'floorplan'         => array(
 						'type'  => 'attachment',
 						'label' => __( 'Floor plan', 'rest-spaces' ),

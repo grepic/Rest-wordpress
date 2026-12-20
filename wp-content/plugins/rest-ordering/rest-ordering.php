@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Rest Ordering
- * Description:       Delivery and takeaway: links to Wolt, Foodora, Bolt Food or your own e-shop, an outside table booking system (Restu, Reservio, TheFork, OpenTable) and pickup hours on each venue.
+ * Description:       Pickup and delivery: your own online ordering (Toast, Square, ChowNow, Olo) first, then DoorDash, Uber Eats, Grubhub and ezCater for catering; an outside table booking or waitlist (OpenTable, Resy, Tock, SevenRooms, Yelp); pickup hours and curbside on each venue.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -18,11 +18,13 @@ defined( 'ABSPATH' ) || exit;
 
 use Grepic\RestCore\Registry;
 
+/** Own ordering first: no commission, and guests see it as the main button. */
 const REST_ORDERING_SERVICES = array(
-	'wolt'      => 'Wolt',
-	'foodora'   => 'Foodora',
-	'bolt_food' => 'Bolt Food',
-	'eshop'     => '',
+	'online'   => '',
+	'doordash' => 'DoorDash',
+	'ubereats' => 'Uber Eats',
+	'grubhub'  => 'Grubhub',
+	'catering' => 'ezCater',
 );
 
 add_action(
@@ -31,35 +33,56 @@ add_action(
 		$r->extend(
 			'rest_venue',
 			array(
-				'order_wolt'      => array(
+				'order_online'   => array(
 					'type'   => 'url',
-					'label'  => __( 'Wolt link', 'rest-ordering' ),
+					'label'  => __( 'Own online ordering (Toast, Square, ChowNow, Olo…)', 'rest-ordering' ),
+					'help'   => __( 'Shown first: orders here pay no marketplace commission.', 'rest-ordering' ),
 					'hidden' => true,
 				),
-				'order_foodora'   => array(
+				'order_doordash' => array(
 					'type'   => 'url',
-					'label'  => __( 'Foodora link', 'rest-ordering' ),
+					'label'  => __( 'DoorDash link', 'rest-ordering' ),
 					'hidden' => true,
 				),
-				'order_bolt_food' => array(
+				'order_ubereats' => array(
 					'type'   => 'url',
-					'label'  => __( 'Bolt Food link', 'rest-ordering' ),
+					'label'  => __( 'Uber Eats link', 'rest-ordering' ),
 					'hidden' => true,
 				),
-				'order_eshop'     => array(
+				'order_grubhub'  => array(
 					'type'   => 'url',
-					'label'  => __( 'Own online ordering', 'rest-ordering' ),
+					'label'  => __( 'Grubhub link', 'rest-ordering' ),
 					'hidden' => true,
 				),
-				'pickup_hours'    => array(
+				'order_catering' => array(
+					'type'   => 'url',
+					'label'  => __( 'Catering orders (ezCater or your own page)', 'rest-ordering' ),
+					'hidden' => true,
+				),
+				'pickup_hours'   => array(
 					'type'   => 'textarea',
-					'label'  => __( 'Takeaway pickup hours', 'rest-ordering' ),
+					'label'  => __( 'Pickup hours', 'rest-ordering' ),
 					'hidden' => true,
 				),
-				'booking_url'     => array(
+				'curbside'       => array(
+					'type'   => 'checkbox',
+					'label'  => __( 'Curbside pickup', 'rest-ordering' ),
+					'hidden' => true,
+				),
+				'delivery_note'  => array(
+					'label'  => __( 'Delivery note', 'rest-ordering' ),
+					'help'   => __( 'E.g. "We deliver within 3 miles, $25 minimum."', 'rest-ordering' ),
+					'hidden' => true,
+				),
+				'booking_url'    => array(
 					'type'   => 'url',
-					'label'  => __( 'Outside table booking (Restu, Reservio, TheFork, OpenTable)', 'rest-ordering' ),
+					'label'  => __( 'Outside table booking (OpenTable, Resy, Tock, SevenRooms, Yelp)', 'rest-ordering' ),
 					'help'   => __( 'When set, the booking section links here instead of showing the form.', 'rest-ordering' ),
+					'hidden' => true,
+				),
+				'waitlist_url'   => array(
+					'type'   => 'url',
+					'label'  => __( 'Join the waitlist (Yelp, Toast, Waitwhile)', 'rest-ordering' ),
 					'hidden' => true,
 				),
 			)
@@ -67,21 +90,48 @@ add_action(
 	}
 );
 
-/** [rest_order venue="current"]: delivery and takeaway buttons. */
-function rest_ordering_buttons( int $venue ): string {
+/** Ordering links of a venue: [ [service key, label, url], … ]. */
+function rest_ordering_links( int $venue ): array {
 	$links = array();
 	foreach ( REST_ORDERING_SERVICES as $key => $name ) {
 		$url = Registry::get( $venue, 'order_' . $key );
 		if ( $url ) {
-			/* translators: %s: delivery service name. */
-			$links[] = '<a class="rest-button" href="' . esc_url( $url ) . '" rel="noopener">' . esc_html( $name ? sprintf( __( 'Order on %s', 'rest-ordering' ), $name ) : __( 'Order online', 'rest-ordering' ) ) . '</a>';
+			if ( 'online' === $key ) {
+				$label = __( 'Order online for pickup', 'rest-ordering' );
+			} elseif ( 'catering' === $key ) {
+				$label = __( 'Order catering', 'rest-ordering' );
+			} else {
+				/* translators: %s: delivery service name. */
+				$label = sprintf( __( 'Delivery with %s', 'rest-ordering' ), $name );
+			}
+			$links[] = array( $key, $label, $url );
 		}
 	}
+	return $links;
+}
+
+/** [rest_order venue="current"]: delivery and takeaway buttons. */
+function rest_ordering_buttons( int $venue ): string {
+	$buttons = array();
+	foreach ( rest_ordering_links( $venue ) as $i => list( $key, $label, $url ) ) {
+		$buttons[] = '<a class="rest-button' . ( $i ? ' rest-button-secondary' : '' ) . '" href="' . esc_url( $url ) . '" rel="noopener" data-service="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</a>';
+	}
+	$wait = Registry::get( $venue, 'waitlist_url' );
+	if ( $wait ) {
+		$buttons[] = '<a class="rest-button rest-button-secondary" href="' . esc_url( $wait ) . '" rel="noopener">' . esc_html__( 'Join the waitlist', 'rest-ordering' ) . '</a>';
+	}
 	$pickup = Registry::get( $venue, 'pickup_hours' );
-	if ( ! $links && ! $pickup ) {
+	$notes  = array_filter(
+		array(
+			$pickup ? esc_html__( 'Pickup:', 'rest-ordering' ) . ' ' . nl2br( esc_html( $pickup ) ) : '',
+			Registry::get( $venue, 'curbside' ) ? esc_html__( 'Curbside pickup available.', 'rest-ordering' ) : '',
+			esc_html( Registry::get( $venue, 'delivery_note' ) ),
+		)
+	);
+	if ( ! $buttons && ! $notes ) {
 		return '';
 	}
-	return '<div class="rest-order"><p class="rest-actions">' . implode( ' ', $links ) . '</p>' . ( $pickup ? '<p class="rest-meta">' . esc_html__( 'Takeaway pickup:', 'rest-ordering' ) . ' ' . nl2br( esc_html( $pickup ) ) . '</p>' : '' ) . '</div>';
+	return '<div class="rest-order"><p class="rest-actions">' . implode( ' ', $buttons ) . '</p>' . ( $notes ? '<p class="rest-meta">' . implode( ' ', $notes ) . '</p>' : '' ) . '</div>';
 }
 
 add_shortcode(
@@ -109,4 +159,25 @@ add_filter(
 	},
 	10,
 	3
+);
+
+/** OrderAction and reservation link in the venue's structured data. */
+add_filter(
+	'rest_venue_schema',
+	static function ( array $node, WP_Post $p ): array {
+		$links = rest_ordering_links( $p->ID );
+		if ( $links ) {
+			$node['potentialAction'] = array(
+				'@type'  => 'OrderAction',
+				'target' => array_map( static fn( $l ) => $l[2], $links ),
+			);
+		}
+		$book = Registry::get( $p->ID, 'booking_url' );
+		if ( $book ) {
+			$node['acceptsReservations'] = $book;
+		}
+		return $node;
+	},
+	10,
+	2
 );

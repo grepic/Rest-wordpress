@@ -1,0 +1,20 @@
+{
+  "id": "fast-casual",
+  "name": "Fast casual and counter service",
+  "description": "Order-first site: own online ordering for pickup and delivery, catering trays, rewards, gift cards and a menu with calories for chains of 20+ locations.",
+  "features": [
+    "rest-venues",
+    "rest-menus",
+    "rest-dishes",
+    "rest-ordering",
+    "rest-catering",
+    "rest-vouchers",
+    "rest-loyalty",
+    "rest-reviews",
+    "rest-notices",
+    "rest-jobs",
+    "rest-newsletter",
+    "rest-seo",
+    "rest-analytics"
+  ]
+}

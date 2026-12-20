@@ -94,8 +94,9 @@ add_action(
 function rest_reservations_type_labels(): array {
 	return array(
 		'table'     => __( 'Table', 'rest-reservations' ),
-		'voucher'   => __( 'Voucher', 'rest-reservations' ),
-		'rental'    => __( 'Venue hire', 'rest-reservations' ),
+		'voucher'   => __( 'Gift card', 'rest-reservations' ),
+		'rental'    => __( 'Private event', 'rest-reservations' ),
+		'catering'  => __( 'Catering', 'rest-reservations' ),
 		'apartment' => __( 'Apartment', 'rest-reservations' ),
 		'other'     => __( 'Other', 'rest-reservations' ),
 	);
@@ -105,7 +106,7 @@ function rest_reservations_error_text( string $code ): string {
 	$t = array(
 		'name_required'    => __( 'Enter your name.', 'rest-reservations' ),
 		'email_invalid'    => __( 'Enter an email address like name@example.com.', 'rest-reservations' ),
-		'phone_invalid'    => __( 'Enter a phone number with digits only, e.g. +420 777 123 456.', 'rest-reservations' ),
+		'phone_invalid'    => __( 'Enter a phone number with digits only, e.g. (555) 123-4567.', 'rest-reservations' ),
 		'date_invalid'     => __( 'Choose a date.', 'rest-reservations' ),
 		'date_past'        => __( 'Choose today or a later date.', 'rest-reservations' ),
 		'time_invalid'     => __( 'Choose a time.', 'rest-reservations' ),

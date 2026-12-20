@@ -36,11 +36,35 @@ add_action(
 						'type'    => 'select',
 						'label'   => __( 'Kind', 'rest-venues' ),
 						'options' => array(
-							'Restaurant'       => __( 'Restaurant', 'rest-venues' ),
-							'BarOrPub'         => __( 'Bar or pub', 'rest-venues' ),
-							'CafeOrCoffeeShop' => __( 'Café', 'rest-venues' ),
-							'Winery'           => __( 'Wine bar', 'rest-venues' ),
+							'Restaurant'         => __( 'Restaurant', 'rest-venues' ),
+							'BarOrPub'           => __( 'Bar or pub', 'rest-venues' ),
+							'CafeOrCoffeeShop'   => __( 'Café', 'rest-venues' ),
+							'Winery'             => __( 'Wine bar', 'rest-venues' ),
+							'FastFoodRestaurant' => __( 'Fast casual or counter service', 'rest-venues' ),
+							'Bakery'             => __( 'Bakery', 'rest-venues' ),
+							'Brewery'            => __( 'Brewery or taproom', 'rest-venues' ),
+							'IceCreamShop'       => __( 'Ice cream or dessert shop', 'rest-venues' ),
 						),
+					),
+					'cuisine'           => array(
+						'label' => __( 'Cuisine', 'rest-venues' ),
+						'help'  => __( 'E.g. "New American, Seafood". Shown to search engines.', 'rest-venues' ),
+					),
+					'price_range'       => array(
+						'type'    => 'select',
+						'label'   => __( 'Price range', 'rest-venues' ),
+						'options' => array(
+							''     => '',
+							'$'    => '$',
+							'$$'   => '$$',
+							'$$$'  => '$$$',
+							'$$$$' => '$$$$',
+						),
+					),
+					'accessibility'     => array(
+						'type'  => 'textarea',
+						'label' => __( 'Accessibility', 'rest-venues' ),
+						'help'  => __( 'E.g. "Step-free entrance on Main St, accessible restroom, large-print menus on request."', 'rest-venues' ),
 					),
 					'tagline'           => array( 'label' => __( 'One-line description', 'rest-venues' ) ),
 					'address'           => array(
@@ -59,7 +83,7 @@ add_action(
 					'hours'             => array(
 						'type'  => 'textarea',
 						'label' => __( 'Opening hours', 'rest-venues' ),
-						'help'  => __( 'One line per day or group of days, e.g. "Mon–Fri 11:00–23:00".', 'rest-venues' ),
+						'help'  => __( 'One line per day or group of days, e.g. "Mon–Thu 11am–10pm", "Weekends 10am–11pm" or "Mon–Fri 11:00–23:00".', 'rest-venues' ),
 					),
 					'reservation_email' => array(
 						'type'   => 'email',
@@ -93,7 +117,7 @@ add_action(
 function rest_venues_schema( WP_Post $p ): array {
 	$kind  = Registry::get( $p->ID, 'kind' ) ?: 'Restaurant';
 	$hours = array_values( array_filter( array_map( 'trim', explode( "\n", Registry::get( $p->ID, 'hours' ) ) ) ) );
-	return array_filter(
+	$node  = array_filter(
 		array(
 			'@type'               => $kind,
 			'name'                => get_the_title( $p ),
@@ -107,8 +131,14 @@ function rest_venues_schema( WP_Post $p ): array {
 			'sameAs'              => array_values( array_filter( array( Registry::get( $p->ID, 'instagram' ), Registry::get( $p->ID, 'facebook' ) ) ) ) ?: null,
 			'image'               => get_the_post_thumbnail_url( $p, 'large' ) ?: null,
 			'acceptsReservations' => function_exists( 'rest_reservations_form' ) ? 'True' : null,
+			'servesCuisine'       => Registry::get( $p->ID, 'cuisine' ) ? array_map( 'trim', explode( ',', Registry::get( $p->ID, 'cuisine' ) ) ) : null,
+			'priceRange'          => Registry::get( $p->ID, 'price_range' ) ?: null,
 		)
 	);
+	/**
+	 * Lets feature plugins add ordering, reservation and review links to the venue node.
+	 */
+	return (array) apply_filters( 'rest_venue_schema', $node, $p );
 }
 
 /** Venue currently being viewed, or one picked by id; 0 when none. */
