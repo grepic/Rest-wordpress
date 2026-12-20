@@ -48,6 +48,23 @@ add_action( 'init', array( Registry::instance(), 'register' ), 5 );
 add_action( 'init', array( Registry::instance(), 'seed_default_terms' ), 20 );
 add_action( 'admin_init', array( Registry::instance(), 'maybe_flush_rewrites' ) );
 
+/*
+ * Every restaurant content type keeps a manual order ("Order" in the editor),
+ * so staff can sort the menu, notices and events, and the REST API accepts
+ * orderby=menu_order, which the Next.js front end asks for.
+ */
+add_action(
+	'init',
+	static function () {
+		foreach ( get_post_types( array( 'show_in_rest' => true ) ) as $type ) {
+			if ( str_starts_with( $type, 'rest_' ) && ! post_type_supports( $type, 'page-attributes' ) ) {
+				add_post_type_support( $type, 'page-attributes' );
+			}
+		}
+	},
+	99
+);
+
 MetaBox::boot();
 FieldDisplay::boot();
 JsonLd::boot();
