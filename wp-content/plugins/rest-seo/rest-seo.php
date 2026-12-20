@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Rest SEO
- * Description:       Search set-up done right: meta descriptions, Open Graph for sharing, canonical links, opening hours and contact details as structured data, a site-wide Organization, sitemap entries for every venue and menu, and a check list of what each venue is missing.
+ * Description:       Automatic titles, descriptions, canonical links, Open Graph and X cards, a share image made from the title when a page has no picture, breadcrumbs and schema.org data per content type, a clean XML sitemap, and a "Search and sharing" box to override any of it. Steps aside when Yoast, Rank Math or The SEO Framework is active.
  * Version:           0.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
@@ -15,6 +15,13 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/includes/Meta.php';
+require_once __DIR__ . '/includes/ShareImage.php';
+require_once __DIR__ . '/includes/SeoBox.php';
+
+\Grepic\Rest\Seo\Meta::boot();
+\Grepic\Rest\Seo\SeoBox::boot();
 
 require_once __DIR__ . '/includes/OpeningHours.php';
 
@@ -34,32 +41,17 @@ function rest_seo_description(): string {
 	return (string) get_bloginfo( 'description' );
 }
 
-add_action(
-	'wp_head',
-	static function () {
-		$desc  = mb_substr( rest_seo_description(), 0, 160 );
-		$title = wp_get_document_title();
-		$url   = is_singular() ? get_permalink() : home_url( add_query_arg( array() ) );
-		$img   = is_singular() ? get_the_post_thumbnail_url( null, 'large' ) : '';
-		if ( ! $img && has_custom_logo() ) {
-			$img = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' );
+/** Venues describe themselves with their tagline when there is no excerpt. */
+add_filter(
+	'rest_seo_description',
+	static function ( string $text, WP_Post $post ): string {
+		if ( '' === trim( $text ) && 'rest_venue' === $post->post_type ) {
+			return Registry::get( $post->ID, 'tagline' );
 		}
-		if ( $desc ) {
-			echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
-		}
-		echo '<meta property="og:type" content="' . ( is_singular( 'rest_venue' ) ? 'restaurant.restaurant' : 'website' ) . '">' . "\n";
-		echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
-		echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
-		echo '<meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '">' . "\n";
-		echo '<meta property="og:locale" content="' . esc_attr( get_locale() ) . '">' . "\n";
-		if ( $desc ) {
-			echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
-		}
-		if ( $img ) {
-			echo '<meta property="og:image" content="' . esc_url( $img ) . '">' . "\n" . '<meta name="twitter:card" content="summary_large_image">' . "\n";
-		}
+		return $text;
 	},
-	5
+	10,
+	2
 );
 
 /** Opening hours and the group as structured data. */

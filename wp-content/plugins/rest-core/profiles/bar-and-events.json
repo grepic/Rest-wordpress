@@ -1,20 +1,22 @@
 {
-  "id": "bar-and-events",
-  "name": "Bar and private events",
-  "description": "Bar, brewery or café that hosts events: menus with happy hour, reservations, private dining and buyouts, events and reviews.",
-  "features": [
-    "rest-venues",
-    "rest-menus",
-    "rest-reservations",
-    "rest-spaces",
-    "rest-dishes",
-    "rest-events",
-    "rest-reviews",
-    "rest-notices",
-    "rest-seo",
-    "rest-analytics",
-    "rest-team",
-    "rest-faq",
-    "rest-press"
-  ]
+	"id": "bar-and-events",
+	"name": "Bar and private events",
+	"description": "Bar, brewery or café that hosts events: menus with happy hour, reservations, private dining and buyouts, events and reviews.",
+	"features": [
+		"rest-venues",
+		"rest-menus",
+		"rest-reservations",
+		"rest-spaces",
+		"rest-dishes",
+		"rest-events",
+		"rest-reviews",
+		"rest-notices",
+		"rest-seo",
+		"rest-performance",
+		"rest-media",
+		"rest-analytics",
+		"rest-team",
+		"rest-faq",
+		"rest-press"
+	]
 }

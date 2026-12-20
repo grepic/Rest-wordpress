@@ -1,23 +1,25 @@
 {
-  "id": "single-restaurant",
-  "name": "Single restaurant",
-  "description": "One US restaurant: menus with prices, allergens and calories, online ordering and delivery links, reservations or waitlist, gift cards, reviews and rewards.",
-  "features": [
-    "rest-venues",
-    "rest-menus",
-    "rest-dishes",
-    "rest-reservations",
-    "rest-ordering",
-    "rest-vouchers",
-    "rest-reviews",
-    "rest-loyalty",
-    "rest-events",
-    "rest-notices",
-    "rest-newsletter",
-    "rest-seo",
-    "rest-analytics",
-    "rest-team",
-    "rest-faq",
-    "rest-press"
-  ]
+	"id": "single-restaurant",
+	"name": "Single restaurant",
+	"description": "One US restaurant: menus with prices, allergens and calories, online ordering and delivery links, reservations or waitlist, gift cards, reviews and rewards.",
+	"features": [
+		"rest-venues",
+		"rest-menus",
+		"rest-dishes",
+		"rest-reservations",
+		"rest-ordering",
+		"rest-vouchers",
+		"rest-reviews",
+		"rest-loyalty",
+		"rest-events",
+		"rest-notices",
+		"rest-newsletter",
+		"rest-seo",
+		"rest-performance",
+		"rest-media",
+		"rest-analytics",
+		"rest-team",
+		"rest-faq",
+		"rest-press"
+	]
 }

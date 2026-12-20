@@ -29,7 +29,9 @@ Built for US restaurants by default: Settings → General → Restaurant market 
 | rest-press | Press mentions and awards, awards first; `[rest_press]`, awards in the Restaurant structured data |
 | rest-reviews | "Review us" links to Google, Yelp, Tripadvisor, OpenTable and guest quotes published only with consent; `[rest_reviews]` |
 | rest-loyalty | Rewards program block with a Join link to your POS loyalty (Toast, Square, Thanx, Punchh); `[rest_loyalty]` |
-| rest-seo | Meta description, Open Graph, opening hours parsed into OpeningHoursSpecification, Organization with all venues, a search check on every venue |
+| rest-seo | Automatic titles, descriptions, canonical links, Open Graph and X cards, a share image made from the title, breadcrumbs and schema.org per content type, clean XML sitemap, a "Search and sharing" box to override; opening hours as OpeningHoursSpecification, the group with all venues, a search check on every venue |
+| rest-media | Alt text, title and caption filled in on upload (photo data, page, file name, optional AI), Media → To check list for alt text and video captions |
+| rest-performance | WebP or AVIF uploads, card and share image sizes, responsive sizes, caching headers, inlined small CSS, deferred scripts, no emoji scripts |
 | rest-jobs | Jobs with JobPosting structured data |
 | rest-newsletter | Newsletter with double opt-in, unsubscribe, CSV, webhook, JSON endpoint |
 | rest-analytics | GA4 with consent banner and Consent Mode v2 |
