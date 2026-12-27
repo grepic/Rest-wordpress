@@ -81,6 +81,31 @@ final class RestaurantTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_form_fields_do_not_change_the_page_shown(): void {
+		preg_match_all( '/ name="([^"]+)"/', do_shortcode( '[rest_reservation]' ), $m );
+		$this->assertContains( 'guest_name', $m[1] );
+		$this->assertSame( array(), array_values( array_intersect( $m[1], $GLOBALS['wp']->public_query_vars ) ) );
+	}
+
+	public function test_form_keeps_the_text_and_says_what_to_fix(): void {
+		$GLOBALS['rest_reservations_result'] = array(
+			'result' => array(
+				'ok'     => false,
+				'errors' => array( 'form' => 'expired' ),
+			),
+			'input'  => array(
+				'name'    => 'Ana Lee',
+				'message' => 'Window seat',
+			),
+		);
+
+		$html = do_shortcode( '[rest_reservation]' );
+		unset( $GLOBALS['rest_reservations_result'] );
+		$this->assertStringContainsString( 'open for too long', $html );
+		$this->assertStringContainsString( 'value="Ana Lee"', $html );
+		$this->assertStringContainsString( 'Window seat</textarea>', $html );
+	}
+
 	public function test_features_and_profiles(): void {
 		$features = Features::all();
 		$this->assertTrue( $features['rest-security']['required'] );

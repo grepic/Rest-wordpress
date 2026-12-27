@@ -112,6 +112,8 @@ function rest_reservations_error_text( string $code ): string {
 		'time_invalid'     => __( 'Choose a time.', 'rest-reservations' ),
 		'people_invalid'   => __( 'Enter the number of guests.', 'rest-reservations' ),
 		'consent_required' => __( 'Please agree so we can reply to you.', 'rest-reservations' ),
+		'expired'          => __( 'The form was open for too long. Please press Send request again.', 'rest-reservations' ),
+		'save_failed'      => __( 'We could not save your request. Please try again or call us.', 'rest-reservations' ),
 	);
 	return $t[ $code ] ?? $code;
 }
@@ -210,11 +212,15 @@ add_action(
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['rest_request_form'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			return;
 		}
-		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_rest_nonce'] ?? '' ) ), 'rest_request' ) ) {
-			return;
-		}
-		$input                               = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated in Request::validate().
-		$result                              = rest_reservations_submit( is_array( $input ) ? $input : array() );
+		$input = array_filter( wp_unslash( $_POST ), 'is_string' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- validated in Request::validate().
+		// The page form calls this field guest_name: "name" is a WordPress query variable and would change which page is shown.
+		$input['name'] = $input['guest_name'] ?? ( $input['name'] ?? '' );
+		// An old page (left open for a day, or cached) is not an error of the guest: keep the text and ask to send it again.
+		$result = wp_verify_nonce( sanitize_key( $input['_rest_nonce'] ?? '' ), 'rest_request' ) ? rest_reservations_submit( $input ) : array(
+			'ok'     => false,
+			'errors' => array( 'form' => 'expired' ),
+		);
+
 		$GLOBALS['rest_reservations_result'] = array(
 			'result' => $result,
 			'input'  => $input,
@@ -268,9 +274,9 @@ function rest_reservations_form( array $atts = array() ): string {
 		return '<p class="rest-field rest-field-' . $name . '"><label for="rr-' . $name . '">' . esc_html( $label ) . '</label>' . $msg( $name ) . $input . '</p>';
 	};
 
-	$out .= '<form method="post" action="#rest-request" novalidate>';
+	$out .= '<form id="rr-form" method="post" action="#rest-request" novalidate>';
 	$out .= wp_nonce_field( 'rest_request', '_rest_nonce', true, false );
-	$out .= '<input type="hidden" name="rest_request_form" value="1"><input type="hidden" name="started" value="' . esc_attr( (string) time() ) . '">';
+	$out .= '<input type="hidden" name="rest_request_form" value="1"><input type="hidden" name="started" value="' . $v( 'started', (string) time() ) . '">';
 	$out .= '<input type="hidden" name="item" value="' . esc_attr( (string) $item ) . '">';
 	$out .= '<p class="rest-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>';
 
@@ -293,7 +299,7 @@ function rest_reservations_form( array $atts = array() ): string {
 	$out    .= $field( 'time', __( 'Time', 'rest-reservations' ), '<input id="rr-time" type="time" name="time" step="900" value="' . $v( 'time', '19:00' ) . '"' . $err( 'time' ) . '>' );
 	$out    .= $field( 'people', __( 'Guests', 'rest-reservations' ), '<input id="rr-people" type="number" inputmode="numeric" name="people" min="1" max="200" value="' . $v( 'people', '2' ) . '"' . $err( 'people' ) . '>' );
 	$out    .= '</div>';
-	$out    .= $field( 'name', __( 'Name', 'rest-reservations' ), '<input id="rr-name" type="text" name="name" autocomplete="name" required value="' . $v( 'name' ) . '"' . $err( 'name' ) . '>' );
+	$out    .= $field( 'name', __( 'Name', 'rest-reservations' ), '<input id="rr-name" type="text" name="guest_name" autocomplete="name" required value="' . $v( 'name' ) . '"' . $err( 'name' ) . '>' );
 	$out    .= '<div class="rest-row">';
 	$out    .= $field( 'email', __( 'Email', 'rest-reservations' ), '<input id="rr-email" type="email" name="email" autocomplete="email" inputmode="email" required value="' . $v( 'email' ) . '"' . $err( 'email' ) . '>' );
 	$out    .= $field( 'phone', __( 'Phone', 'rest-reservations' ), '<input id="rr-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" value="' . $v( 'phone' ) . '"' . $err( 'phone' ) . '>' );
